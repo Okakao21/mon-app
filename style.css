@@ -1,0 +1,108 @@
+/* Les couleurs du dossier de conception */
+:root {
+  --rose: #F9B8D4;
+  --lavande: #D9C8F4;
+  --bleu: #C7E4FF;
+  --creme: #FFF8FC;
+  --prune: #3A2335;
+}
+
+* { box-sizing: border-box; }
+
+/* Le fond en damier pastel */
+body {
+  margin: 0;
+  padding: 16px;
+  min-height: 100vh;
+  font-family: "Courier New", monospace;
+  color: var(--prune);
+  background-color: var(--bleu);
+  /* le sticker choisi, puis le damier */
+  background-image:
+    var(--sticker, none),
+    conic-gradient(var(--lavande) 25%, transparent 0 50%, var(--lavande) 0 75%, transparent 0);
+  background-size: 120px 120px, 32px 32px;
+}
+
+/* ---------- La fenêtre ---------- */
+.fenetre {
+  max-width: 1050px;
+  margin: auto;
+  background: var(--creme);
+  border: 3px solid var(--prune);
+  box-shadow: 6px 6px 0 rgba(58, 35, 53, .25);
+}
+.titre {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--rose);
+  border-bottom: 3px solid var(--prune);
+  font-weight: bold;
+}
+footer { padding: 8px 12px; border-top: 3px solid var(--prune); }
+
+/* ---------- Boutons et champs ---------- */
+button, select, textarea {
+  font: inherit;
+  color: var(--prune);
+  background: white;
+  border: 2px solid var(--prune);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+button { cursor: pointer; box-shadow: 2px 2px 0 var(--prune); }
+button:active { transform: translate(2px, 2px); box-shadow: none; }
+button.actif { background: var(--lavande); }
+button:disabled { opacity: .45; cursor: default; }
+.principal, .rose { background: var(--rose); }
+.lavande { background: var(--lavande); }
+textarea { width: 100%; margin-bottom: 8px; min-height: 60px; }
+.rangee { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0; }
+
+/* ---------- Mise en page ordinateur : 3 colonnes ---------- */
+.onglets { display: none; }
+.contenu { display: grid; grid-template-columns: 220px 1fr 220px; }
+.page { padding: 12px; min-width: 0; }
+#parcours { grid-row: span 2; border-right: 2px solid var(--lavande); }
+#memo { border-left: 2px solid var(--lavande); }
+#profil { grid-column: 2 / 4; border-top: 2px solid var(--lavande); }
+#chapitres button { display: block; width: 100%; margin-bottom: 10px; text-align: left; }
+
+/* ---------- La conversation ---------- */
+.modes, .lecteur { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.discussion { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; }
+#mascotte { font-size: 48px; }
+.bulle { flex: 1; padding: 12px; background: white; border: 2px solid var(--prune); border-radius: 12px; }
+.bulle.moi { background: var(--rose); text-align: center; min-height: 70px; }
+.signaux { font-size: 24px; letter-spacing: 3px; text-align: center; word-break: break-word; min-height: 28px; margin: 6px 0; }
+.touche { flex: 1; font-size: 36px; padding: 18px; }
+.touche small { display: block; font-size: 14px; }
+#touches-taper { text-align: center; }
+#telegraphe {
+  width: 120px; height: 120px; border-radius: 50%;
+  background: var(--rose); font-size: 24px;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+#reponse { text-align: center; font-weight: bold; min-height: 20px; }
+#suivant { display: block; margin: auto; }
+#tableau { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-height: 70vh; overflow-y: auto; padding-right: 4px; }
+#coeurs { font-size: 22px; }
+
+/* La classe "cache" sert à masquer un élément */
+.cache { display: none !important; }
+
+/* ---------- Mise en page téléphone : une page à la fois ---------- */
+@media (max-width: 800px) {
+  body { padding: 0 0 70px; }
+  .contenu { display: block; }
+  .page { display: none; border: none !important; }
+  .page.visible { display: block; }
+  .onglets {
+    display: flex;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 1;
+    background: var(--creme);
+    border-top: 3px solid var(--prune);
+  }
+  .onglets button { flex: 1; font-size: 12px; padding: 14px 2px; box-shadow: none; border-radius: 0; }
+}

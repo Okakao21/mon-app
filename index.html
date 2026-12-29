@@ -3,42 +3,117 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mon app</title>
+  <title>Morse.exe</title>
+  <!-- L'apparence est rangée dans style.css -->
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Mon application</h1>
-  <input id="saisie" placeholder="Écrivez quelque chose">
-  <button id="bouton">Ajouter</button>
-  <ul id="liste"></ul>
 
-<script>
-  const saisie = document.getElementById("saisie");
-  const bouton = document.getElementById("bouton");
-  const liste = document.getElementById("liste");
+  <!-- La grande fenêtre rétro -->
+  <main class="fenetre">
+    <header class="titre">
+      <span>⭐ Morse.exe</span>
+      <span aria-hidden="true">_ □ ×</span>
+    </header>
 
-  // 1. Relire la liste sauvegardée (ou partir d'une liste vide)
-  let elements = JSON.parse(localStorage.getItem("elements")) || [];
+    <!-- Les onglets (en bas de l'écran sur téléphone) -->
+    <nav class="onglets">
+      <button data-page="parcours">🏠 Parcours</button>
+      <button data-page="jeu" class="actif">🎧 Pratique</button>
+      <button data-page="memo">📖 Mémo</button>
+      <button data-page="profil">🐰 Profil</button>
+    </nav>
 
-  // 2. Afficher une ligne à l'écran
-  function afficher(texte) {
-    const element = document.createElement("li");
-    element.textContent = texte;
-    liste.appendChild(element);
-  }
+    <div class="contenu">
 
-  // 3. Afficher les lignes déjà enregistrées
-  elements.forEach(afficher);
+      <!-- À gauche : les chapitres -->
+      <section id="parcours" class="page">
+        <h2>Parcours</h2>
+        <div id="chapitres"></div>
+      </section>
 
-  // 4. Au clic : ajouter, sauvegarder, vider le champ
-  bouton.addEventListener("click", () => {
-    const texte = saisie.value.trim();
-    if (texte === "") return;
+      <!-- Au centre : la conversation avec la mascotte -->
+      <section id="jeu" class="page visible">
+        <div class="modes">
+          <button data-mode="ecouter" class="actif">Écouter</button>
+          <button data-mode="ecrire">Écrire</button>
+          <button data-mode="taper">Taper</button>
+        </div>
 
-    afficher(texte);
-    elements.push(texte);
-    localStorage.setItem("elements", JSON.stringify(elements));
-    saisie.value = "";
-  });
-</script>
+        <div class="discussion">
+          <span id="mascotte">🐰</span>
+          <div class="bulle" id="message"></div>
+        </div>
+
+        <div class="lecteur">
+          <button id="jouer">▶ Écouter</button>
+          <select id="vitesse" aria-label="Vitesse">
+            <option value="0.2">🐢 Tortue</option>
+            <option value="0.12" selected>Normal</option>
+            <option value="0.07">🐇 Rapide</option>
+          </select>
+          <label><input type="checkbox" id="voir"> voir les signaux</label>
+        </div>
+        <p id="signaux" class="signaux"></p>
+
+        <!-- Mode Écouter : on choisit parmi des propositions -->
+        <div id="zone-ecouter" class="zone">
+          <div id="choix" class="rangee"></div>
+        </div>
+
+        <!-- Modes Écrire et Taper : on compose le code -->
+        <div id="zone-composer" class="zone">
+          <div id="touches-ecrire" class="rangee">
+            <button id="point" class="touche rose">●<small>POINT (dit)</small></button>
+            <button id="trait" class="touche lavande">▬<small>TRAIT (dah)</small></button>
+          </div>
+          <div id="touches-taper">
+            <button id="telegraphe">BIP</button>
+            <p>Appui court = ● &nbsp; Appui long = ▬ &nbsp; (ou barre d'espace)</p>
+          </div>
+          <div class="bulle moi">
+            <div id="saisie" class="signaux"></div>
+            <div id="traduction"></div>
+          </div>
+          <div class="rangee">
+            <button id="effacer">⌫ Effacer</button>
+            <button id="espace">␣ Lettre suivante</button>
+            <button id="verifier" class="principal">⭐ Vérifier !</button>
+          </div>
+        </div>
+
+        <p id="reponse" role="status"></p>
+        <button id="suivant">Passer à la suite →</button>
+
+        <!-- Chapitre 5 : le traducteur libre -->
+        <div id="bac">
+          <h3>Traducteur libre</h3>
+          <textarea id="texte" placeholder="Écris une phrase"></textarea>
+          <textarea id="code" placeholder="ou du morse avec . et - (espace entre les lettres, / entre les mots)"></textarea>
+          <button id="lire">▶ Écouter ma phrase</button>
+        </div>
+      </section>
+
+      <!-- À droite : l'aide-mémoire -->
+      <section id="memo" class="page">
+        <h2>Mémo Morse</h2>
+        <div id="tableau"></div>
+      </section>
+
+      <section id="profil" class="page">
+        <h2>Mon profil</h2>
+        <p>Cœurs gagnés (un par leçon terminée) :</p>
+        <p id="coeurs"></p>
+        <h3>Mascotte</h3><div id="avatars" class="rangee"></div>
+        <h3>Fond d'écran</h3><div id="stickers" class="rangee"></div>
+        <h3>Son des bips</h3><div id="sons" class="rangee"></div>
+      </section>
+    </div>
+
+    <footer id="progression"></footer>
+  </main>
+
+  <!-- Le comportement est rangé dans app.js -->
+  <script src="app.js"></script>
 </body>
 </html>
