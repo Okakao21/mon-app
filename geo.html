@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Géo.exe</title>
+  <!-- même style de fenêtre que Morse.exe, plus les ajouts de la géographie -->
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="geo.css?v=1">
+</head>
+<body data-page="parcours" class="geo">
+  <main class="fenetre">
+    <header class="titre">
+      <span>🌍 Géo.exe</span>
+      <span class="droite">
+        <span id="compteur"></span>
+        <span class="boutons-fenetre">
+          <a class="reduire" href="index.html" title="Aller sur le bureau"></a>
+          <a class="fermer" href="index.html" title="Fermer Géo.exe"></a>
+        </span>
+      </span>
+    </header>
+
+    <nav class="onglets">
+      <button data-aller="parcours">🧭<span>Apprendre</span></button>
+      <button data-aller="atlas">🗺️<span>Atlas</span></button>
+      <button data-aller="profil">🛂<span>Passeport</span></button>
+    </nav>
+
+    <div class="contenu">
+      <section id="parcours" class="page"><div id="chapitres"></div></section>
+
+      <section id="jeu" class="page">
+        <div class="barre-haut">
+          <button id="quitter" aria-label="Quitter la leçon">✕</button>
+          <div class="jauge"><div id="remplissage"></div></div>
+          <span id="vies" aria-label="Vies restantes"></span>
+          <button id="recommencer" title="Recommencer">↻</button>
+        </div>
+        <h2 id="consigne"></h2>
+        <div class="scene"><div class="mascotte"></div><div class="bulle" id="message"></div></div>
+        <div id="drapeau" class="drapeau"></div>
+        <div id="carte-jeu" class="carte-monde"></div>
+        <div id="choix"></div>
+        <p id="reponse" role="status"></p>
+        <button id="valider" class="principal large"></button>
+      </section>
+
+      <section id="atlas" class="page">
+        <div id="carte-atlas" class="carte-monde"></div>
+        <div class="carte fiche" id="fiche">Touche un pays pour voir sa fiche.</div>
+      </section>
+
+      <section id="profil" class="page">
+        <div class="carte identite"><div class="mascotte"></div><div><h2>Mon passeport</h2><p id="resume"></p></div></div>
+        <div id="tampons"></div>
+        <div class="carte reinitialiser">
+          <p>Repartir de zéro sur cet appareil (la géographie seulement).</p>
+          <button id="reinitialiser">Réinitialiser mon apprentissage</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="geo-donnees.js?v=1"></script>
+  <script src="geo-drapeaux.js?v=1"></script>
+  <script src="geo-carte.js?v=1"></script>
+  <script src="geo.js?v=1"></script>
+</body>
+</html>
