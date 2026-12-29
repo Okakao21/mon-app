@@ -11,16 +11,34 @@
   <button id="bouton">Ajouter</button>
   <ul id="liste"></ul>
 
-  <script>
-    const saisie = document.getElementById("saisie");
-    const bouton = document.getElementById("bouton");
-    const liste = document.getElementById("liste");
+<script>
+  const saisie = document.getElementById("saisie");
+  const bouton = document.getElementById("bouton");
+  const liste = document.getElementById("liste");
 
-    bouton.addEventListener("click", () => {
-      const element = document.createElement("li");
-      element.textContent = saisie.value;
-      liste.appendChild(element);
-    });
-  </script>
+  // 1. Relire la liste sauvegardée (ou partir d'une liste vide)
+  let elements = JSON.parse(localStorage.getItem("elements")) || [];
+
+  // 2. Afficher une ligne à l'écran
+  function afficher(texte) {
+    const element = document.createElement("li");
+    element.textContent = texte;
+    liste.appendChild(element);
+  }
+
+  // 3. Afficher les lignes déjà enregistrées
+  elements.forEach(afficher);
+
+  // 4. Au clic : ajouter, sauvegarder, vider le champ
+  bouton.addEventListener("click", () => {
+    const texte = saisie.value.trim();
+    if (texte === "") return;
+
+    afficher(texte);
+    elements.push(texte);
+    localStorage.setItem("elements", JSON.stringify(elements));
+    saisie.value = "";
+  });
+</script>
 </body>
 </html>
