@@ -18,7 +18,12 @@ const CHAPITRES = [
   { nom: "1. Premiers signaux", lecons: ["ET", "IM", "AN"], defi: ["AMI"] },
   { nom: "2. Signaux simples", lecons: ["SO", "RK", "DU", "WG"], defi: ["SOS"] },
   { nom: "3. L'alphabet complet", lecons: ["BCF", "HJL", "PQV", "XYZ"], defi: ["BISOU", "CALIN", "FLEUR", "JOIE", "DOUX"] },
-  { nom: "4. Les chiffres", lecons: ["12", "34", "56", "78", "90"], defi: ["2512"] }
+  { nom: "4. Les chiffres", lecons: ["12", "34", "56", "78", "90"], defi: ["2512"] },
+  // À partir d'ici, chaque leçon est une liste de mots ou de phrases
+  { nom: "5. Premiers mots", lecons: [["AMI", "MER", "SOL"], ["CHAT", "LUNE", "ROSE"], ["MIEL", "NUIT", "PAIN"], ["JOUR", "BLEU", "FEU"]], defi: ["SOLEIL", "NUAGE", "LAPIN"] },
+  { nom: "6. Mots longs", lecons: [["BONJOUR", "BONSOIR", "BIENTOT"], ["ETOILE", "JARDIN", "MAISON"], ["MUSIQUE", "VOYAGE", "FRAISE"], ["PAPILLON", "CHOCOLAT", "PRINTEMPS"]], defi: ["CHAMPIGNON", "BIBLIOTHEQUE", "ANNIVERSAIRE"] },
+  { nom: "7. Petites phrases", lecons: [["SALUT TOI", "CA VA"], ["BONNE NUIT", "A DEMAIN"], ["GROS BISOU", "MERCI BEAUCOUP"], ["JE PENSE A TOI", "TU ME MANQUES"]], defi: ["ON SE VOIT QUAND", "PRENDS SOIN DE TOI"] },
+  { nom: "8. Grandes phrases", lecons: [["LE CHAT DORT AU SOLEIL", "LA LUNE BRILLE CE SOIR"], ["RENDEZ VOUS A 18 HEURES", "LE CODE DE LA PORTE EST 4721"], ["JE TE RETROUVE DANS LE JARDIN", "NOUS PARTONS DEMAIN MATIN"]], defi: ["SOS NOUS SOMMES PERDUS EN MER", "BRAVO TU PARLES MORSE"] }
 ];
 
 // Les récompenses : "prix" = nombre d'étoiles nécessaires (1 leçon = 1 étoile)
@@ -215,7 +220,19 @@ const melanger = (liste) => [...liste].sort(() => Math.random() - 0.5);
 // Une leçon avance toujours dans le même ordre :
 // découvrir, puis écouter, puis écrire, puis taper
 function preparerLecon(chapitre, rang) {
-  const nouvelles = [...CHAPITRES[chapitre].lecons[rang]];
+  const lecon = CHAPITRES[chapitre].lecons[rang];
+
+  // Leçon de mots ou de phrases : écouter, puis écrire, puis taper
+  if (Array.isArray(lecon)) {
+    const mots = melanger(lecon);
+    return [
+      ...mots.map((mot) => ({ type: "ecouter", mot })),
+      { type: "ecrire", mot: mots[0] },
+      { type: "ecrire", mot: mots[1] },
+      { type: "taper", mot: mots[mots.length - 1] }
+    ];
+  }
+  const nouvelles = [...lecon];
 
   const liste = [{ type: "decouvrir", mot: nouvelles.join("") }];
   for (const type of ["ecouter", "ecrire", "taper"]) {
@@ -288,6 +305,7 @@ function afficherEtape() {
   $("touches-ecrire").classList.toggle("cache", type !== "ecrire");
   $("touches-taper").classList.toggle("cache", type !== "taper");
   $("espace").classList.toggle("cache", mot.length === 1);
+  $("mot-suivant").classList.toggle("cache", !mot.includes(" "));
 
   $("valider").textContent = type === "decouvrir" ? "J'ai compris →" : "⭐ Vérifier !";
   $("valider").disabled = type === "ecouter";
@@ -313,7 +331,11 @@ function afficherChoix() {
   const { chapitre, rang } = enCours;
   let autres;
 
-  if (mot.length === 1) {
+  const estUnChapitreDeMots = Array.isArray(CHAPITRES[chapitre].lecons[0]);
+
+  if (estUnChapitreDeMots) {
+    autres = CHAPITRES[chapitre].lecons.flat();
+  } else if (mot.length === 1) {
     // les lettres déjà vues dans ce chapitre
     autres = [...CHAPITRES[chapitre].lecons.slice(0, rang + 1).join("")];
   } else if (/^\d+$/.test(mot)) autres = ["1402", "3107", "0803"];
@@ -324,6 +346,7 @@ function afficherChoix() {
   const propositions = melanger([mot, ...melanger(autres.filter((a) => a !== mot)).slice(0, 3)]);
 
   $("choix").textContent = "";
+  $("choix").classList.toggle("long", propositions.some((p) => p.length > 10));
   propositions.forEach((p) => {
     const bouton = creerBouton($("choix"), p, () => {
       if (repondu) return;
@@ -339,8 +362,21 @@ function afficherSaisie() {
   $("traduction").textContent = versTexte(saisie);
 }
 
+// Un petit cœur en pixel art, aux couleurs du thème
+const COEUR = [".oo.oo.", "orrorro", "orrrrro", ".orrro.", "..oro..", "...o..."];
+
+function dessinerCoeur(plein) {
+  let carres = "";
+  COEUR.forEach((ligne, y) => [...ligne].forEach((p, x) => {
+    if (p === ".") return;
+    const couleur = p === "o" ? "#3A2335" : plein ? "#E8508C" : "#FFFFFF";
+    carres += `<rect x="${x}" y="${y}" width="1.05" height="1.05" style="fill:${couleur}"/>`;
+  }));
+  return `<svg viewBox="0 0 7 6" shape-rendering="crispEdges">${carres}</svg>`;
+}
+
 function afficherVies() {
-  $("vies").textContent = "❤️".repeat(vies) + "🤍".repeat(VIES_MAX - vies);
+  $("vies").innerHTML = Array.from({ length: VIES_MAX }, (_, i) => dessinerCoeur(i < vies)).join("");
 }
 
 // Recommence la leçon (ou le défi) depuis le début
@@ -429,7 +465,7 @@ function pluieDeConfettis() {
   for (let i = 0; i < 30; i++) {
     const c = document.createElement("span");
     c.className = "confetti";
-    c.textContent = auHasard([sauvegarde.sticker, "⭐", "💗"]);
+    c.textContent = auHasard([sauvegarde.sticker, "⭐", "✨"]);
     c.style.left = `${Math.random() * 100}vw`;
     c.style.animationDelay = `${Math.random()}s`;
     document.body.appendChild(c);
@@ -502,7 +538,8 @@ function afficherParcours() {
       const icone = finie(rang) ? "✔" : ouverte ? "★" : "🔒";
       const b = creerBouton(chemin, icone, () => commencer(chapitre, rang));
       b.className = finie(rang) ? "noeud fait" : "noeud";
-      b.innerHTML += `<small>${lettres.split("").join(" ")}</small>`;
+      const etiquette = Array.isArray(lettres) ? `Niv. ${rang + 1}` : lettres.split("").join(" ");
+      b.innerHTML += `<small>${etiquette}</small>`;
       b.disabled = !ouverte;
     });
 
@@ -671,6 +708,28 @@ $("reveler").addEventListener("click", () => {
   $("solution").textContent = `${mystere} = ${joli(MORSE[mystere])}`;
   mystere = null;
 });
+
+$("mot-suivant").addEventListener("click", () => {
+  if (repondu || saisie.trim() === "" || saisie.trimEnd().endsWith("/")) return;
+  clearTimeout(pause);
+  saisie = saisie.trimEnd() + " / ";
+  afficherSaisie();
+});
+
+// Efface la progression de CET appareil seulement
+$("reinitialiser").addEventListener("click", () => {
+  if (!confirm("Effacer toute ta progression sur cet appareil ?")) return;
+  localStorage.removeItem("morse");
+  location.reload();
+});
+
+$("plein-ecran").addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.();
+});
+
+// Demande au navigateur de garder la sauvegarde le plus longtemps possible
+navigator.storage?.persist?.();
 
 // DÉMARRAGE
 afficherMemo();

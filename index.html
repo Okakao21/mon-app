@@ -3,141 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Morse.exe</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <title>Mon bureau</title>
+  <link rel="stylesheet" href="bureau.css">
 </head>
-<body data-page="parcours">
+<body>
+  <!-- Les icônes sont créées par bureau.js -->
+  <main id="icones"></main>
 
-  <main class="fenetre">
-    <header class="titre">
-      <span id="nom-app">⭐ Morse.exe</span>
-      <span class="droite">
-        <span id="compteur"></span>
-        <button id="voir-memo" class="petit">📖 Cacher le mémo</button>
-        <!-- les 3 boutons de fenêtre sont dessinés en CSS -->
-        <span class="boutons-fenetre" aria-hidden="true"><i class="reduire"></i><i class="agrandir"></i><i class="fermer"></i></span>
-      </span>
-    </header>
+  <div class="decor" aria-hidden="true"><span>☁</span><span>✦</span><span>★</span><span>☁</span><span>✧</span></div>
 
-    <nav class="onglets">
-      <button data-aller="parcours">🏠<span>Apprendre</span></button>
-      <button data-aller="memo" class="tel-seulement">📖<span>Mémo</span></button>
-      <button data-aller="bac">✏️<span>Bac à sable</span></button>
-      <button data-aller="profil">🎀<span>Profil</span></button>
-    </nav>
+  <footer class="barre">
+    <strong>⭐ Mon bureau</strong>
+    <span id="heure"></span>
+  </footer>
 
-    <div class="contenu">
-
-      <!-- Le chemin des leçons -->
-      <section id="parcours" class="page">
-        <div id="chapitres"></div>
-      </section>
-
-      <!-- Une leçon : un seul exercice à la fois -->
-      <section id="jeu" class="page">
-        <div class="barre-haut">
-          <button id="quitter" aria-label="Quitter la leçon">✕</button>
-          <div class="jauge"><div id="remplissage"></div></div>
-          <span id="vies" aria-label="Vies restantes"></span>
-          <button id="recommencer" title="Recommencer la leçon">↻</button>
-        </div>
-
-        <h2 id="consigne"></h2>
-        <div class="scene">
-          <div class="mascotte"></div>
-          <div class="bulle" id="message"></div>
-        </div>
-
-        <div id="grand-signe"></div>
-
-        <div id="lecteur" class="carte">
-          <button id="jouer" class="principal">▶ Écouter</button>
-          <select id="vitesse" aria-label="Vitesse">
-            <option value="0.2">🐢 Tortue</option>
-            <option value="0.12" selected>Normal</option>
-            <option value="0.07">🐇 Rapide</option>
-          </select>
-        </div>
-
-        <div id="choix"></div>
-
-        <div id="composer">
-          <div class="carte ecran">
-            <div id="saisie" class="signaux"></div>
-            <div id="traduction"></div>
-          </div>
-          <div id="touches-ecrire" class="duo">
-            <button id="point" class="touche rose">●<small>POINT (dit)</small></button>
-            <button id="trait" class="touche lavande">▬<small>TRAIT (dah)</small></button>
-          </div>
-          <div id="touches-taper">
-            <button id="telegraphe" class="telegraphe">BIP</button>
-            <p>Court = ● &nbsp; Long = ▬ &nbsp; (ou barre d'espace)</p>
-          </div>
-          <div class="duo">
-            <button id="effacer">⌫ Effacer</button>
-            <button id="espace">␣ Lettre suivante</button>
-          </div>
-        </div>
-
-        <p id="reponse" role="status"></p>
-        <button id="valider" class="principal large"></button>
-      </section>
-
-      <section id="memo" class="page">
-        <h2>Mémo Morse</h2>
-        <div id="tableau"></div>
-      </section>
-
-      <!-- Bac à sable : on s'exerce comme on veut -->
-      <section id="bac" class="page">
-        <h2>Bac à sable</h2>
-        <div class="carte">
-          <h3>✏️ Écrire des mots</h3>
-          <textarea id="texte" placeholder="Écris une phrase"></textarea>
-          <h3>📡 Ou composer en morse</h3>
-          <textarea id="code" placeholder=". et - (espace entre les lettres, / entre les mots)"></textarea>
-          <div class="duo">
-            <button id="bac-point" class="touche rose">●</button>
-            <button id="bac-trait" class="touche lavande">▬</button>
-            <button id="bac-telegraphe" class="telegraphe">BIP</button>
-          </div>
-          <p class="aide">BIP : appui court = ●, appui long = ▬ (ou barre d'espace)</p>
-          <div class="duo">
-            <button id="bac-lettre">␣ Lettre</button>
-            <button id="bac-mot">/ Mot</button>
-            <button id="bac-effacer">⌫</button>
-            <button id="bac-vider">🗑 Vider</button>
-          </div>
-        </div>
-        <button id="lire" class="principal large">▶ Écouter</button>
-        <div class="carte">
-          <h3>🎧 Écoute mystère</h3>
-          <p class="aide">Un signe au hasard : devine-le, puis regarde la réponse.</p>
-          <div class="duo">
-            <button id="mystere">▶ Jouer</button>
-            <button id="reveler">Voir la réponse</button>
-          </div>
-          <p id="solution"></p>
-        </div>
-      </section>
-
-      <section id="profil" class="page">
-        <div class="carte identite">
-          <div class="mascotte"></div>
-          <div><h2>Mon profil</h2><p id="resume"></p><p id="coeurs"></p></div>
-        </div>
-        <div class="rayons">
-          <div class="carte"><h3>Mascotte</h3><div id="avatars" class="rayon"></div></div>
-          <div class="carte"><h3>Accessoire</h3><div id="accessoires" class="rayon"></div></div>
-          <div class="carte"><h3>Couleurs</h3><div id="themes" class="rayon"></div></div>
-          <div class="carte"><h3>Fond d'écran</h3><div id="stickers" class="rayon"></div></div>
-          <div class="carte"><h3>Son des bips</h3><div id="sons" class="rayon"></div></div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <script src="app.js?v=3"></script>
+  <script src="bureau.js"></script>
 </body>
 </html>
