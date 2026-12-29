@@ -166,9 +166,9 @@ textarea { width: 100%; min-height: 110px; margin-bottom: 14px; }
 .droite { display: flex; gap: 12px; align-items: center; }
 button.petit { padding: 3px 10px; font-size: 13px; box-shadow: 0 2px 0 var(--prune); border-radius: 8px; }
 .boutons-fenetre { display: flex; gap: 6px; }
-.boutons-fenetre i { position: relative; width: 22px; height: 22px; background: var(--creme);
+.boutons-fenetre > * { position: relative; display: block; width: 22px; height: 22px; padding: 0; box-shadow: none; background: var(--creme);
                      border: 2px solid var(--prune); border-radius: 5px; }
-.boutons-fenetre i::before, .boutons-fenetre i::after { content: ""; position: absolute; }
+.boutons-fenetre > *::before, .boutons-fenetre > *::after { content: ""; position: absolute; }
 .reduire::before { left: 4px; right: 4px; bottom: 4px; height: 2px; background: var(--prune); }
 .agrandir::before { inset: 4px; border: 2px solid var(--prune); border-top-width: 4px; }
 .fermer::before, .fermer::after { left: 2px; top: 8px; width: 14px; height: 2px; background: var(--prune); }
@@ -197,7 +197,17 @@ body.sans-memo[data-page="parcours"] #parcours { grid-column: 1 / -1; }
 @keyframes tombe { to { transform: translateY(105vh) rotate(360deg); } }
 
 @media (max-width: 800px) {
-  .boutons-fenetre { display: none; }
+  .boutons-fenetre .reduire, .boutons-fenetre .agrandir { display: none; }
+  .boutons-fenetre > .fermer { width: 28px; height: 28px; }
+  .fermer::before, .fermer::after { left: 5px; top: 11px; }
+  .titre { padding: 8px 10px; }
+  .droite { gap: 8px; }
   body.sans-memo .contenu { display: block; }
   .rayons { grid-template-columns: 1fr; }
 }
+
+/* ---------- Vies en pixel art, réinitialisation, phrases ---------- */
+#vies svg { width: 17px; margin-left: 2px; vertical-align: middle; }
+.reinitialiser { margin-top: 16px; text-align: center; }
+#choix.long { grid-template-columns: 1fr; }
+#choix.long button { font-size: 17px; padding: 12px; }
