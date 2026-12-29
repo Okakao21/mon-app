@@ -76,6 +76,10 @@ function creerCarte(zone, auToucher) {
     svg.setAttribute("viewBox", vue.join(" "));
     const rayon = Math.max(vue[2] / 220, 0.8);
     points.forEach((c) => c.setAttribute("r", rayon));
+    svg.querySelectorAll(".etiquette").forEach((t) => {
+      t.style.fontSize = `${vue[2] / 75}px`;
+      t.style.strokeWidth = `${vue[2] / 300}px`;
+    });
   }
 
   function zoomer(facteur) {
@@ -140,8 +144,16 @@ function creerCarte(zone, auToucher) {
     colorier(code, classe) {
       [formes[code]].flat().forEach((f) => f.classList.add(classe));
     },
+    etiqueter(code, texte) {
+      const p = CARTE.pays[code];
+      const t = ajouter("text", { x: p.x, y: p.y, class: "etiquette" });
+      t.textContent = texte;
+      t.style.fontSize = `${vue[2] / 75}px`;
+      t.style.strokeWidth = `${vue[2] / 300}px`;
+    },
     effacer() {
-      svg.querySelectorAll(".choisi, .juste").forEach((f) => f.classList.remove("choisi", "juste"));
+      svg.querySelectorAll(".choisi, .juste, .rate").forEach((f) => f.classList.remove("choisi", "juste", "rate"));
+      svg.querySelectorAll(".etiquette").forEach((t) => t.remove());
     }
   };
 }
@@ -370,7 +382,170 @@ function dessinerMascotte() {
 }
 
 // =====================================================
-// 5. DÉMARRAGE
+// 5. LE DÉFI CONTRE LE MINUTEUR
+// =====================================================
+const NIVEAUX = {
+  facile: { secondes: 25, essais: 3 },   // secondes par pays
+  normal: { secondes: 12, essais: 2 },
+  expert: { secondes: 6, essais: 1 }
+};
+// Autres façons d'écrire certains noms
+const SURNOMS = {
+  US: ["USA", "Etats Unis d'Amérique"], GB: ["UK", "Angleterre"], CD: ["RDC", "République démocratique du Congo"],
+  CZ: ["République tchèque"], CF: ["République centrafricaine"], MM: ["Myanmar"], SZ: ["Swaziland"], BA: ["Bosnie"],
+  MK: ["Macédoine"], AE: ["Emirats"], BY: ["Bélarus"], TL: ["Timor"], VA: ["Saint Siège"], ST: ["Sao Tomé"],
+  KN: ["Saint Kitts et Nevis"], VC: ["Saint Vincent"], PG: ["Papouasie"], TT: ["Trinité"], AG: ["Antigua"]
+};
+// "Côte d'Ivoire" et "cote divoire" deviennent pareils
+const simplifier = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+const nomsAcceptes = (code) => [INFOS[code].nom, ...(SURNOMS[code] || [])].map(simplifier);
+
+let partie = null;      // la partie en cours
+let horloge = null;
+
+function reglagesChoisis() {
+  const zone = $("zone").value;
+  const codes = Object.keys(INFOS).filter((c) => zone === "Monde" || INFOS[c].continent === zone);
+  return { zone, codes, genre: $("genre").value, niveau: $("niveau").value };
+}
+
+const minutes = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+function afficherRegle() {
+  const { zone, codes, genre, niveau } = reglagesChoisis();
+  const { secondes, essais } = NIVEAUX[niveau];
+  const record = sauvegarde.records?.[`${zone}-${genre}-${niveau}`];
+  $("regle").textContent = `${codes.length} pays en ${minutes(codes.length * secondes)}.` +
+    (genre === "ecrire" ? "" : ` ${essais} essai(s) par pays.`) +
+    (record === undefined ? "" : ` Ton record : ${record} / ${codes.length}.`);
+}
+
+function lancer() {
+  const reglages = reglagesChoisis();
+  partie = {
+    ...reglages,
+    restants: melanger(reglages.codes),
+    trouves: [],
+    essais: 0,
+    fin: Date.now() + reglages.codes.length * NIVEAUX[reglages.niveau].secondes * 1000
+  };
+  const ecrire = partie.genre === "ecrire";
+  $("reglages").classList.add("cache");
+  $("bilan").classList.add("cache");
+  $("partie").classList.remove("cache");
+  $("nom-pays").classList.toggle("cache", !ecrire);
+  $("passer").classList.toggle("cache", ecrire);
+  $("nom-pays").value = "";
+  $("retour").textContent = "";
+  carteChrono.effacer();
+  carteChrono.montrer(partie.zone);
+  demander();
+  clearInterval(horloge);
+  horloge = setInterval(tic, 250);
+  tic();
+  if (ecrire) $("nom-pays").focus();
+}
+
+function tic() {
+  const reste = Math.max(0, Math.ceil((partie.fin - Date.now()) / 1000));
+  $("temps").textContent = minutes(reste);
+  if (reste === 0) terminerPartie();
+}
+
+function demander() {
+  $("score").textContent = `${partie.trouves.length} / ${partie.codes.length}`;
+  const p = INFOS[partie.restants[0]];
+  if (!p) return;
+  $("demande").textContent = partie.genre === "ecrire" ? "Liste tous les pays !"
+    : partie.genre === "placer" ? `📍 ${p.nom}` : `🏛️ ${p.capitale}`;
+}
+
+function reussir(code) {
+  partie.trouves.push(code);
+  partie.restants = partie.restants.filter((c) => c !== code);
+  partie.essais = 0;
+  carteChrono.colorier(code, "juste");
+  carteChrono.etiqueter(code, partie.genre === "capitales" ? INFOS[code].capitale : INFOS[code].nom);
+  melodie([660, 880], "sine");
+  demander();
+  if (partie.trouves.length === partie.codes.length) terminerPartie();
+}
+
+// Mode "écrire" : on valide tout seul, sauf si un autre nom commence pareil (Niger / Nigeria)
+function essayerNom(entree) {
+  if (!partie) return;
+  const texte = simplifier($("nom-pays").value);
+  if (!texte) return;
+  const code = partie.restants.find((c) => nomsAcceptes(c).includes(texte));
+  const ambigu = partie.restants.some((c) => c !== code && nomsAcceptes(c).some((n) => n.startsWith(texte)));
+
+  if (code && (entree || !ambigu)) {
+    $("nom-pays").value = "";
+    $("retour").textContent = `✔ ${INFOS[code].nom}`;
+    reussir(code);
+  } else if (entree) {
+    const deja = partie.trouves.some((c) => nomsAcceptes(c).includes(texte));
+    $("retour").textContent = deja ? "Déjà trouvé !" : "Je ne le trouve pas dans cette zone.";
+  }
+}
+
+// Modes "placer" : on touche la carte
+function toucherChrono(code) {
+  if (!partie || partie.genre === "ecrire") return;
+  if (!partie.codes.includes(code) || partie.trouves.includes(code)) return;
+  const cible = partie.restants[0];
+  if (code === cible) {
+    $("retour").textContent = "Bravo !";
+    return reussir(code);
+  }
+  partie.essais++;
+  melodie([220, 160], "sawtooth");
+  $("retour").textContent = `Non, là c'est : ${INFOS[code].nom}.`;
+  if (partie.essais >= NIVEAUX[partie.niveau].essais) passer();
+}
+
+// Le pays passé revient à la fin de la liste
+function passer() {
+  partie.restants.push(partie.restants.shift());
+  partie.essais = 0;
+  demander();
+}
+
+function terminerPartie() {
+  clearInterval(horloge);
+  const { zone, genre, niveau, codes, trouves, restants } = partie;
+  partie = null;
+
+  const cle = `${zone}-${genre}-${niveau}`;
+  sauvegarde.records = sauvegarde.records || {};
+  sauvegarde.records[cle] = Math.max(trouves.length, sauvegarde.records[cle] || 0);
+  sauvegarder();
+
+  restants.forEach((c) => carteChrono.colorier(c, "rate"));
+  $("nom-pays").classList.add("cache");
+  $("passer").classList.add("cache");
+  $("abandonner").classList.add("cache");
+  $("demande").textContent = `Terminé : ${trouves.length} / ${codes.length}`;
+  $("retour").textContent = "Vert : trouvé. Rouge : oublié.";
+
+  const oublies = [...restants].sort((a, b) => INFOS[a].nom.localeCompare(INFOS[b].nom, "fr"));
+  $("bilan").classList.remove("cache");
+  $("bilan").innerHTML = (oublies.length
+    ? `<h3>Les ${oublies.length} pays oubliés</h3><div class="tampons">` +
+      oublies.map((c) => `<div class="tampon">${DRAPEAUX[c]}<br><b>${INFOS[c].nom}</b><br>${INFOS[c].capitale}</div>`).join("") + "</div>"
+    : "<h3>🏆 Aucun oubli, bravo !</h3>") +
+    '<button id="rejouer" class="principal large">↻ Nouvelle partie</button>';
+  $("rejouer").addEventListener("click", () => {
+    $("partie").classList.add("cache");
+    $("bilan").classList.add("cache");
+    $("abandonner").classList.remove("cache");
+    $("reglages").classList.remove("cache");
+    afficherRegle();
+  });
+}
+
+// =====================================================
+// 6. DÉMARRAGE
 // =====================================================
 const carteJeu = creerCarte($("carte-jeu"), choisirSurCarte);
 const carteAtlas = creerCarte($("carte-atlas"), (code) => {
@@ -380,10 +555,16 @@ const carteAtlas = creerCarte($("carte-atlas"), (code) => {
   $("fiche").innerHTML = `${DRAPEAUX[code]}<div><h3>${p.nom}</h3>Capitale : ${p.capitale}<br>${p.continent}</div>`;
 });
 
-// Les couleurs choisies dans le profil de Morse.exe
-const themes = { Menthe: ["#B5E8CF", "#D5F2C8", "#CDEEF2"], Pêche: ["#FFC9A8", "#FFE3B0", "#FFD9DE"], Océan: ["#A9D4FF", "#BFC8FA", "#CDF0F5"] };
-const theme = themes[JSON.parse(localStorage.getItem("morse"))?.theme];
-if (theme) ["--rose", "--lavande", "--bleu"].forEach((v, i) => document.documentElement.style.setProperty(v, theme[i]));
+const carteChrono = creerCarte($("carte-chrono"), toucherChrono);
+["Europe", "Afrique", "Amérique", "Asie", "Océanie", "Monde"].forEach((z) =>
+  $("zone").add(new Option(z === "Monde" ? "🌍 Tous les pays" : z, z)));
+["zone", "genre", "niveau"].forEach((i) => $(i).addEventListener("change", afficherRegle));
+$("lancer").addEventListener("click", lancer);
+$("abandonner").addEventListener("click", terminerPartie);
+$("passer").addEventListener("click", passer);
+$("nom-pays").addEventListener("input", () => essayerNom(false));
+$("nom-pays").addEventListener("keydown", (e) => { if (e.key === "Enter") essayerNom(true); });
+afficherRegle();
 
 document.querySelectorAll(".mascotte").forEach((m) => (m.innerHTML = dessinerMascotte()));
 document.querySelectorAll("[data-aller]").forEach((b) => b.addEventListener("click", () => ouvrirPage(b.dataset.aller)));

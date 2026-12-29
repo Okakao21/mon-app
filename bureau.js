@@ -25,7 +25,7 @@ const ICONES = {
          <path fill="#D9C8F4" d="M5 7h6v1H5zM5 9h6v1H5zM5 11h4v1H5z"/>`
 };
 
-const zone = document.getElementById("icones");
+const zone = document.getElementById("icones");   // présent sur le bureau et derrière les jeux
 
 APPLICATIONS.forEach((app) => {
   const lien = document.createElement("a");
@@ -36,8 +36,23 @@ APPLICATIONS.forEach((app) => {
 
 // L'horloge en bas à droite
 function afficherHeure() {
-  document.getElementById("heure").textContent =
+  const horloge = document.getElementById("heure");
+  if (horloge) horloge.textContent =
     new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 }
 afficherHeure();
 setInterval(afficherHeure, 10000);
+
+// Le bouton "carré" des fenêtres : grande fenêtre ou fenêtre posée sur le bureau
+const agrandir = document.querySelector(".agrandir");
+if (agrandir) {
+  const petitEcran = window.matchMedia("(max-width: 800px)").matches;
+  const choix = localStorage.getItem("fenetre");
+  // par défaut : grande sur téléphone, posée sur le bureau sur ordinateur
+  document.body.classList.toggle("plein", choix ? choix === "plein" : petitEcran);
+
+  agrandir.addEventListener("click", () => {
+    const plein = document.body.classList.toggle("plein");
+    localStorage.setItem("fenetre", plein ? "plein" : "bureau");
+  });
+}

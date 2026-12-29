@@ -6,9 +6,12 @@
   <title>Géo.exe</title>
   <!-- même style de fenêtre que Morse.exe, plus les ajouts de la géographie -->
   <link rel="stylesheet" href="style.css?v=4">
-  <link rel="stylesheet" href="geo.css?v=1">
+  <link rel="stylesheet" href="geo.css?v=2">
+  <link rel="stylesheet" href="fenetre.css?v=1">
 </head>
 <body data-page="parcours" class="geo">
+  <nav id="icones" aria-label="Bureau"></nav>
+
   <main class="fenetre">
     <header class="titre">
       <span>🌍 Géo.exe</span>
@@ -16,6 +19,7 @@
         <span id="compteur"></span>
         <span class="boutons-fenetre">
           <a class="reduire" href="index.html" title="Aller sur le bureau"></a>
+          <button class="agrandir" title="Agrandir ou réduire la fenêtre"></button>
           <a class="fermer" href="index.html" title="Fermer Géo.exe"></a>
         </span>
       </span>
@@ -23,6 +27,7 @@
 
     <nav class="onglets">
       <button data-aller="parcours">🧭<span>Apprendre</span></button>
+      <button data-aller="chrono">⏳<span>Minuteur</span></button>
       <button data-aller="atlas">🗺️<span>Atlas</span></button>
       <button data-aller="profil">🛂<span>Passeport</span></button>
     </nav>
@@ -46,6 +51,46 @@
         <button id="valider" class="principal large"></button>
       </section>
 
+      <section id="chrono" class="page">
+        <!-- les réglages, avant de lancer -->
+        <div id="reglages" class="carte">
+          <h2>Défi contre le minuteur</h2>
+          <label>Où ?<select id="zone"></select></label>
+          <label>Quoi ?
+            <select id="genre">
+              <option value="ecrire">✏️ Écrire les noms des pays</option>
+              <option value="placer">📍 Placer les pays sur la carte</option>
+              <option value="capitales">🏛️ Placer les capitales sur leur pays</option>
+            </select>
+          </label>
+          <label>Difficulté
+            <select id="niveau">
+              <option value="facile">Tranquille</option>
+              <option value="normal" selected>Normal</option>
+              <option value="expert">Expert</option>
+            </select>
+          </label>
+          <p id="regle" class="aide"></p>
+          <button id="lancer" class="principal large">▶ Lancer</button>
+        </div>
+
+        <!-- la partie -->
+        <div id="partie" class="cache">
+          <div class="tableau-bord">
+            <strong id="temps"></strong>
+            <span id="score"></span>
+            <button id="passer">Passer</button>
+            <button id="abandonner">Terminer</button>
+          </div>
+          <p id="demande"></p>
+          <input id="nom-pays" placeholder="Tape un pays puis Entrée" autocomplete="off" autocorrect="off" spellcheck="false">
+          <div id="carte-chrono" class="carte-monde"></div>
+          <p id="retour" role="status"></p>
+        </div>
+
+        <div id="bilan" class="carte cache"></div>
+      </section>
+
       <section id="atlas" class="page">
         <div id="carte-atlas" class="carte-monde"></div>
         <div class="carte fiche" id="fiche">Touche un pays pour voir sa fiche.</div>
@@ -65,6 +110,7 @@
   <script src="geo-donnees.js?v=1"></script>
   <script src="geo-drapeaux.js?v=1"></script>
   <script src="geo-carte.js?v=1"></script>
-  <script src="geo.js?v=1"></script>
+  <script src="geo.js?v=2"></script>
+  <script src="bureau.js?v=6"></script>
 </body>
 </html>

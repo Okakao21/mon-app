@@ -723,11 +723,6 @@ $("reinitialiser").addEventListener("click", () => {
   location.reload();
 });
 
-$("plein-ecran").addEventListener("click", () => {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else document.documentElement.requestFullscreen?.();
-});
-
 // Demande au navigateur de garder la sauvegarde le plus longtemps possible
 navigator.storage?.persist?.();
 

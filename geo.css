@@ -1,6 +1,20 @@
 /* Les ajouts propres à la géographie (le reste vient de style.css) */
 .geo .contenu { grid-template-columns: 270px 1fr; }
 .geo #jeu > * { max-width: 680px; }
+body.geo { --rose: #A8D5FF; --lavande: #D4EBFF; --bleu: #C7E4FF; }
+body[data-page="chrono"] #chrono { display: block; grid-column: 1 / -1; width: 100%; max-width: 860px; margin: 0 auto; }
+#reglages label { display: block; font-weight: bold; margin: 12px 0; }
+#reglages select { display: block; width: 100%; margin-top: 4px; }
+.tableau-bord { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tableau-bord strong { font-size: 28px; min-width: 80px; }
+.tableau-bord #score { flex: 1; }
+#demande { font-size: 20px; font-weight: bold; text-align: center; margin: 10px 0; }
+#nom-pays { width: 100%; font: inherit; font-size: 18px; padding: 10px; border: 2px solid var(--prune); border-radius: 12px; margin-bottom: 10px; }
+#retour { text-align: center; font-weight: bold; min-height: 20px; }
+#chrono .carte-monde { height: clamp(260px, 48vh, 460px); }
+.pays.rate { fill: #F28B82; }
+.etiquette { fill: var(--prune); font-weight: bold; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: white; }
+#bilan .tampons { margin-bottom: 14px; }
 body[data-page="atlas"] #atlas { display: flex; flex-direction: column; gap: 12px; grid-column: 1 / -1; }
 
 .drapeau { text-align: center; }
@@ -28,6 +42,8 @@ body[data-page="atlas"] #atlas { display: flex; flex-direction: column; gap: 12p
 .tampon svg { width: 64px; height: auto; border: 2px solid var(--prune); border-radius: 4px; }
 
 @media (max-width: 800px) {
+  body[data-page="chrono"] #chrono { display: block; }
+  #chrono .carte-monde { height: 40vh; }
   body[data-page="atlas"] .onglets { display: flex; }
   body[data-page="atlas"] #atlas { display: flex; }
   .carte-monde { height: 42vh; }

@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Morse.exe</title>
   <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="fenetre.css?v=1">
 </head>
 <body data-page="parcours">
+
+  <nav id="icones" aria-label="Bureau"></nav>
 
   <main class="fenetre">
     <header class="titre">
@@ -17,7 +20,7 @@
         <!-- les 3 boutons de fenêtre sont dessinés en CSS -->
         <span class="boutons-fenetre">
           <a class="reduire" href="index.html" title="Aller sur le bureau"></a>
-          <button class="agrandir" id="plein-ecran" title="Plein écran"></button>
+          <button class="agrandir" id="plein-ecran" title="Agrandir ou réduire la fenêtre"></button>
           <a class="fermer" href="index.html" title="Fermer Morse.exe"></a>
         </span>
       </span>
@@ -147,6 +150,7 @@
     </div>
   </main>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
+  <script src="bureau.js?v=6"></script>
 </body>
 </html>

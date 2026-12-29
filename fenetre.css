@@ -1,0 +1,31 @@
+/* Une fenêtre posée sur le bureau (partagé par tous les jeux) */
+#icones { position: fixed; left: 8px; top: 20px; display: flex; flex-direction: column; gap: 16px; }
+#icones a { width: 90px; text-align: center; text-decoration: none; color: var(--prune); font-size: 12px; }
+#icones svg { display: block; width: 52px; height: 52px; margin: 0 auto 4px; }
+
+@media (min-width: 801px) {
+  body:not(.plein) { padding-left: 120px; }
+}
+
+/* Plein écran : la fenêtre prend toute la place */
+body.plein { padding: 0; }
+body.plein #icones { display: none; }
+body.plein .fenetre { max-width: none; height: 100vh; height: 100dvh; border: none; border-radius: 0; }
+
+@media (max-width: 800px) {
+  .boutons-fenetre .agrandir { display: block; width: 28px; height: 28px; }
+  .agrandir::before { inset: 6px; }
+  body:not(.plein) { padding: 96px 8px 8px; }
+  body:not(.plein) #icones { flex-direction: row; left: 8px; top: 10px; }
+  body:not(.plein) .fenetre { height: calc(100vh - 104px); height: calc(100dvh - 104px);
+                              border: 3px solid var(--prune); border-radius: 12px; }
+  body:not(.plein) .onglets { padding-bottom: 8px; }
+}
+
+/* L'en-tête tient sur une ligne sur les petits téléphones */
+@media (max-width: 800px) {
+  .titre { gap: 6px; }
+  .titre > span, .droite > span, button.petit { white-space: nowrap; }
+  .droite { gap: 6px; }
+  .droite button.petit { font-size: 11px; padding: 3px 6px; }
+}
