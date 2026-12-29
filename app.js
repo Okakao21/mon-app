@@ -731,6 +731,28 @@ $("plein-ecran").addEventListener("click", () => {
 // Demande au navigateur de garder la sauvegarde le plus longtemps possible
 navigator.storage?.persist?.();
 
+// Le clavier : Supprimer efface un signe, Entrée vérifie
+window.addEventListener("keydown", (e) => {
+  const page = document.body.dataset.page;
+  if (e.target.tagName === "TEXTAREA") return;   // on écrit du texte : ne rien changer
+
+  if (e.key === "Backspace" || e.key === "Delete") {
+    if (page === "bac") { e.preventDefault(); $("bac-effacer").click(); }
+    if (page === "jeu" && !repondu && ["ecrire", "taper"].includes(etapes[numero]?.type)) {
+      e.preventDefault();
+      $("effacer").click();
+    }
+  }
+
+  if (e.key === "Enter" && page === "jeu") {
+    // Sur ces boutons, Entrée garde son rôle habituel
+    if (e.target.closest("#quitter, #recommencer, .onglets, .titre")) return;
+    if (e.target.closest("#choix") && e.target.textContent !== choisi) return;
+    e.preventDefault();
+    if (!e.repeat && !$("valider").disabled) valider();
+  }
+});
+
 // DÉMARRAGE
 afficherMemo();
 afficherParcours();
