@@ -1,0 +1,36 @@
+/* Les ajouts propres à la géographie (le reste vient de style.css) */
+.geo .contenu { grid-template-columns: 270px 1fr; }
+.geo #jeu > * { max-width: 680px; }
+body[data-page="atlas"] #atlas { display: flex; flex-direction: column; gap: 12px; grid-column: 1 / -1; }
+
+.drapeau { text-align: center; }
+.drapeau svg { width: 140px; height: auto; border: 3px solid var(--prune); border-radius: 8px; }
+
+/* La carte */
+.carte-monde { position: relative; height: clamp(220px, 36vh, 380px); flex-shrink: 0; border: 3px solid var(--prune); border-radius: 14px; overflow: hidden; background: var(--bleu); }
+#atlas .carte-monde { flex: 1; min-height: 260px; }
+.carte-monde svg { width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; }
+.pays, .autre { fill: var(--creme); stroke: var(--prune); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.pays { cursor: pointer; }
+.pays:hover { fill: var(--lavande); }
+.point { fill: rgba(255, 255, 255, .7); stroke: var(--prune); stroke-width: 1.5px; }
+.pays.choisi { fill: #9C7BE0; }
+.pays.juste { fill: #6FCF97; }
+.zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.zoom button { width: 36px; height: 36px; padding: 0; font-size: 20px; }
+
+.fiche { display: flex; gap: 14px; align-items: center; min-height: 92px; }
+.fiche svg { width: 90px; height: auto; border: 2px solid var(--prune); }
+
+#tampons { display: flex; flex-direction: column; gap: 14px; }
+.tampons { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 10px; margin-top: 8px; }
+.tampon { text-align: center; font-size: 11px; }
+.tampon svg { width: 64px; height: auto; border: 2px solid var(--prune); border-radius: 4px; }
+
+@media (max-width: 800px) {
+  body[data-page="atlas"] .onglets { display: flex; }
+  body[data-page="atlas"] #atlas { display: flex; }
+  .carte-monde { height: 42vh; }
+  .drapeau svg { width: 130px; }
+  .geo #jeu .mascotte { width: 54px; }
+}
