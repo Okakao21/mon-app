@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon app</title>
+</head>
+<body>
+  <h1>Mon application</h1>
+  <input id="saisie" placeholder="Écrivez quelque chose">
+  <button id="bouton">Ajouter</button>
+  <ul id="liste"></ul>
+
+  <script>
+    const saisie = document.getElementById("saisie");
+    const bouton = document.getElementById("bouton");
+    const liste = document.getElementById("liste");
+
+    bouton.addEventListener("click", () => {
+      const element = document.createElement("li");
+      element.textContent = saisie.value;
+      liste.appendChild(element);
+    });
+  </script>
+</body>
+</html>
