@@ -309,6 +309,8 @@ function afficherEtape() {
 
   $("valider").textContent = type === "decouvrir" ? "J'ai compris →" : "⭐ Vérifier !";
   $("valider").disabled = type === "ecouter";
+  $("precedent-exo").classList.remove("cache");
+  $("precedent-exo").disabled = numero === 0;
 
   $("grand-signe").textContent = "";
   if (type === "decouvrir") {
@@ -445,7 +447,7 @@ function terminer() {
   afficherParcours();
   afficherProfil();
   sonVictoire();
-  pluieDeConfettis();
+  feter();
 
   // Quels cadeaux viennent d'être débloqués ?
   const cadeaux = Object.values(RECOMPENSES).flat()
@@ -457,21 +459,10 @@ function terminer() {
     : "+1 ⭐ Bravo, tu progresses !";
   $("remplissage").style.width = "100%";
   $("reponse").textContent = "";
-  ["grand-signe", "lecteur", "choix", "composer"].forEach((i) => $(i).classList.add("cache"));
+  ["grand-signe", "lecteur", "choix", "composer", "precedent-exo"].forEach((i) => $(i).classList.add("cache"));
   $("valider").textContent = "Retour au parcours";
 }
 
-function pluieDeConfettis() {
-  for (let i = 0; i < 30; i++) {
-    const c = document.createElement("span");
-    c.className = "confetti";
-    c.textContent = auHasard([sauvegarde.sticker, "⭐", "✨"]);
-    c.style.left = `${Math.random() * 100}vw`;
-    c.style.animationDelay = `${Math.random()}s`;
-    document.body.appendChild(c);
-    setTimeout(() => c.remove(), 3500);
-  }
-}
 
 function quitter() {
   clearTimeout(pause);
@@ -742,11 +733,24 @@ window.addEventListener("keydown", (e) => {
 
   if (e.key === "Enter" && page === "jeu") {
     // Sur ces boutons, Entrée garde son rôle habituel
-    if (e.target.closest("#quitter, #recommencer, .onglets, .titre")) return;
+    if (e.target.closest("#quitter, #recommencer, #precedent-exo, .onglets, .titre")) return;
     if (e.target.closest("#choix") && e.target.textContent !== choisi) return;
     e.preventDefault();
     if (!e.repeat && !$("valider").disabled) valider();
   }
+});
+
+// Revenir à l'exercice d'avant
+function precedentExercice() {
+  if (perdu || numero === 0 || numero >= etapes.length) return;
+  numero--;
+  afficherEtape();
+}
+$("precedent-exo").addEventListener("click", precedentExercice);
+window.addEventListener("keydown", (e) => {
+  if (document.body.dataset.page !== "jeu" || e.target.closest("textarea, select")) return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); precedentExercice(); }
+  if (e.key === "ArrowRight") { e.preventDefault(); if (!$("valider").disabled) valider(); }
 });
 
 // DÉMARRAGE

@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rubik.exe</title>
-  <link rel="stylesheet" href="style.css?v=4">
-  <link rel="stylesheet" href="fenetre.css?v=1">
-  <link rel="stylesheet" href="rubik.css?v=1">
-  <link rel="stylesheet" href="fond.css?v=1">
+  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="fenetre.css?v=2">
+  <link rel="stylesheet" href="rubik.css?v=2">
+  <link rel="stylesheet" href="fond.css?v=2">
 </head>
 <body class="rubik" data-page="parcours">
   <nav id="icones" aria-label="Bureau"></nav>
@@ -30,6 +30,7 @@
       <button data-aller="parcours">🧩<span>Apprendre</span></button>
       <button data-aller="solveur">🪄<span>Solveur</span></button>
       <button data-aller="chrono">⏱️<span>Chrono</span></button>
+      <button data-aller="objectifs">🏆<span>Objectifs</span></button>
     </nav>
 
     <div class="contenu">
@@ -43,39 +44,52 @@
           <button id="recommencer" title="Recommencer">↻</button>
         </div>
         <h2 id="consigne"></h2>
-        <div class="bulle" id="message"></div>
-        <div id="cube-exo" class="patron"></div>
-        <div id="choix"></div>
-        <div id="touches" class="touches"></div>
-        <p id="joue" class="suite"></p>
-        <div id="aides" class="duo">
-          <button id="indice">💡 Indice</button>
-          <button id="remettre">⟲ Remettre le cube</button>
+        <div class="scene">
+          <div class="mascotte"></div>
+          <button class="bulle" id="bulle"><span id="message"></span><small id="plus"></small><span id="detail" class="cache"></span></button>
         </div>
+        <div id="fiches"></div>
+        <div id="choix"></div>
+        <div id="zone-cube">
+          <div class="vues"><button data-vue="patron">Patron</button><button data-vue="3d">Cube 3D</button></div>
+          <div id="cube-exo"></div>
+          <p id="joue" class="suite"></p>
+          <div id="touches" class="touches"></div>
+          <div class="duo">
+            <button id="supprimer">⌫ Supprimer</button>
+            <button id="remettre">⟲ Tout remettre</button>
+            <button id="indice">💡 Indice</button>
+          </div>
+        </div>
+        <button id="demo" class="large">▶ Voir le mouvement suivant</button>
         <p id="reponse" role="status"></p>
-        <button id="valider" class="principal large"></button>
+        <div class="bas">
+          <button id="precedent-exo">← Précédent</button>
+          <button id="valider" class="principal"></button>
+        </div>
       </section>
 
       <section id="solveur" class="page">
         <div id="saisie">
           <h2>Recopie ton cube</h2>
-          <p class="aide">Tiens le <b>jaune en haut</b> et le <b>vert devant</b>. Choisis une couleur puis touche les cases.
-            Pour le bas, bascule le cube vers l'arrière ; pour les côtés, tourne-le sans le retourner.</p>
+          <p class="aide">Tiens le <b>jaune en haut</b> et le <b>vert devant</b>. Choisis une couleur puis touche les cases.</p>
+          <div class="vues"><button data-vue="patron">Patron</button><button data-vue="3d">Cube 3D</button></div>
           <div id="palette" class="rangee"></div>
-          <div id="cube-saisie" class="patron"></div>
+          <div id="cube-saisie"></div>
           <p id="erreur" role="status"></p>
           <div class="duo">
             <button id="effacer">Effacer</button>
-            <button id="exemple">Exemple mélangé</button>
+            <button id="exemple">Exemple</button>
             <button id="resoudre" class="principal">🪄 Résoudre</button>
           </div>
         </div>
         <div id="guide" class="cache">
           <h2 id="guide-etape"></h2>
-          <p class="aide">Toujours jaune en haut, vert devant.</p>
+          <p class="aide">Toujours jaune en haut, vert devant. Clavier : ← et → (ou Entrée).</p>
           <p id="guide-tour"></p>
           <p id="guide-phrase" class="bulle"></p>
-          <div id="cube-guide" class="patron"></div>
+          <div class="vues"><button data-vue="patron">Patron</button><button data-vue="3d">Cube 3D</button></div>
+          <div id="cube-guide"></div>
           <p id="guide-suite" class="suite"></p>
           <div class="duo">
             <button id="precedent">← Précédent</button>
@@ -87,20 +101,37 @@
 
       <section id="chrono" class="page">
         <h2>Chronomètre</h2>
-        <p class="aide">Mélange ton cube avec cette suite :</p>
-        <p id="melange" class="carte"></p>
-        <button id="temps">0.00</button>
-        <p class="aide">Touche le temps (ou barre d'espace) pour démarrer, puis pour arrêter.</p>
+        <p id="temps">0.00</p>
+        <div class="duo">
+          <button id="demarrer" class="principal">▶ Démarrer</button>
+          <button id="termine" class="principal">✅ Cube fini !</button>
+          <button id="zero">↺ Réinitialiser</button>
+        </div>
+        <p class="aide">La barre d'espace démarre et arrête aussi le chrono. « Réinitialiser » annule sans enregistrer.</p>
+        <p id="retour-chrono" role="status"></p>
+      </section>
+
+      <section id="objectifs" class="page">
+        <h2>Mes scores</h2>
         <div id="stats" class="carte"></div>
         <div id="liste-temps"></div>
+        <h2>Mes objectifs</h2>
+        <div id="liste-objectifs"></div>
+        <h2>Fonds d'écran du bureau</h2>
+        <p class="aide">Un nouveau fond tous les 2 objectifs cochés.</p>
+        <div id="fonds"></div>
+        <div class="carte reinitialiser">
+          <p>Repartir de zéro sur cet appareil : leçons, temps, objectifs et fonds.</p>
+          <button id="reinitialiser">Réinitialiser mon apprentissage</button>
+        </div>
       </section>
 
       <section id="cours" class="page"></section>
     </div>
   </main>
 
-  <script src="bureau.js?v=8"></script>
+  <script src="bureau.js?v=9"></script>
   <script src="rubik-cube.js?v=1"></script>
-  <script src="rubik.js?v=1"></script>
+  <script src="rubik.js?v=2"></script>
 </body>
 </html>

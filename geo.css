@@ -53,3 +53,4 @@ body[data-page="atlas"] #atlas { display: flex; flex-direction: column; gap: 12p
 
 .projection { width: 100%; margin-bottom: 8px; flex-shrink: 0; }
 .escale { margin: 6px 0 0; padding: 4px 10px; display: table; border: 2px dashed var(--prune); border-radius: 8px; background: var(--lavande); }
+.souvenirs { margin-bottom: 14px; }

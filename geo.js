@@ -245,6 +245,8 @@ function afficherEtape() {
 
   $("valider").textContent = type === "decouvrir" ? "J'ai compris →" : "⭐ Vérifier !";
   $("valider").disabled = type !== "decouvrir";
+  $("precedent-exo").classList.remove("cache");
+  $("precedent-exo").disabled = numero === 0;
 
   carteJeu.effacer();
   if (type === "decouvrir") { carteJeu.centrer(code); carteJeu.colorier(code, "juste"); }
@@ -337,12 +339,13 @@ function continuer() {
   afficherParcours();
   afficherPasseport();
   melodie([523, 659, 784, 1047, 784, 1047], "triangle");
+  feter();
 
   $("consigne").textContent = "🎉 Terminé !";
   $("message").textContent = "+1 ⭐ De nouveaux tampons dans ton passeport !";
   $("remplissage").style.width = "100%";
   $("reponse").textContent = "";
-  ["drapeau", "carte-jeu", "choix"].forEach((i) => $(i).classList.add("cache"));
+  ["drapeau", "carte-jeu", "choix", "precedent-exo"].forEach((i) => $(i).classList.add("cache"));
   $("valider").textContent = "Retour au parcours";
 }
 
@@ -378,6 +381,7 @@ function afficherPasseport() {
   $("compteur").textContent = `⭐ ${sauvegarde.etoiles}`;
   $("resume").textContent = `${sauvegarde.connus.length} pays visités sur ${Object.keys(INFOS).length}`;
   $("tampons").textContent = "";
+  afficherSouvenirs();
   Object.keys(PAYS).forEach((continent) => {
     const connus = PAYS[continent].filter((p) => sauvegarde.connus.includes(p[0]));
     const bloc = document.createElement("div");
@@ -386,6 +390,30 @@ function afficherPasseport() {
       connus.map(([code, nom]) => `<div class="tampon">${DRAPEAUX[code]}<br>${nom}</div>`).join("") + "</div>";
     $("tampons").appendChild(bloc);
   });
+}
+
+// Un continent complet débloque sa pluie de victoire, pour tous les jeux
+function afficherSouvenirs() {
+  $("souvenirs").textContent = "";
+  ["Étoiles", ...Object.keys(PAYS)].forEach((nom) => {
+    const ouvert = nom === "Étoiles" || PAYS[nom].every((p) => sauvegarde.connus.includes(p[0]));
+    const emojis = { "Étoiles": "⭐✨", Europe: "🎈🥐", Afrique: "🦒🌴", "Amérique": "🌵🦙", Asie: "🌸🏮", "Océanie": "🐠🐚" }[nom];
+    const b = creerBouton($("souvenirs"), ouvert ? `${emojis} ${nom}` : `🔒 ${nom} à compléter`, () => {
+      sauvegarde.pluie = nom;
+      sauvegarder();
+      afficherSouvenirs();
+      feter();
+    });
+    b.disabled = !ouvert;
+    if ((sauvegarde.pluie || "Étoiles") === nom) b.classList.add("actif");
+  });
+}
+
+// Revenir à l'exercice d'avant
+function precedentExercice() {
+  if (perdu || numero === 0 || numero >= etapes.length) return;
+  numero--;
+  afficherEtape();
 }
 
 function ouvrirPage(nom) {
@@ -608,11 +636,17 @@ document.querySelectorAll("[data-aller]").forEach((b) => b.addEventListener("cli
 $("quitter").addEventListener("click", () => ouvrirPage("parcours"));
 $("recommencer").addEventListener("click", () => commencer(enCours.continent, enCours.rang));
 $("valider").addEventListener("click", valider);
+$("precedent-exo").addEventListener("click", precedentExercice);
+window.addEventListener("keydown", (e) => {
+  if (document.body.dataset.page !== "jeu") return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); precedentExercice(); }
+  if (e.key === "ArrowRight") { e.preventDefault(); if (!$("valider").disabled) valider(); }
+});
 
 // La touche Entrée vérifie
 window.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" || document.body.dataset.page !== "jeu") return;
-  if (e.target.closest("#quitter, #recommencer, .onglets, .titre, .zoom")) return;
+  if (e.target.closest("#quitter, #recommencer, #precedent-exo, .onglets, .titre, .zoom")) return;
   if (e.target.closest("#choix") && e.target.dataset.reponse !== choisi) return;
   e.preventDefault();
   if (!e.repeat && !$("valider").disabled) valider();

@@ -29,3 +29,9 @@ body.plein .fenetre { max-width: none; height: 100vh; height: 100dvh; border: no
   .droite { gap: 6px; }
   .droite button.petit { font-size: 11px; padding: 3px 6px; }
 }
+
+/* Téléphone : beaucoup d'applications, on les fait défiler du doigt */
+@media (max-width: 800px) {
+  body:not(.plein) #icones { right: 0; overflow-x: auto; overflow-y: hidden; z-index: 2; padding-right: 8px; scrollbar-width: none; }
+  body:not(.plein) #icones a { flex: 0 0 74px; }
+}

@@ -211,3 +211,8 @@ body.sans-memo[data-page="parcours"] #parcours { grid-column: 1 / -1; }
 .reinitialiser { margin-top: 16px; text-align: center; }
 #choix.long { grid-template-columns: 1fr; }
 #choix.long button { font-size: 17px; padding: 12px; }
+
+/* Précédent + Vérifier, côte à côte */
+.bas { display: flex; gap: 10px; margin-top: auto; }
+.bas button { padding: 14px; }
+.bas .principal { flex: 1; }

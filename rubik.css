@@ -1,4 +1,4 @@
-/* Rubik.exe est vert menthe */
+/* Rubik.exe est vert menthe (le reste du style vient de style.css) */
 body.rubik { --rose: #A9E5C3; --lavande: #D3F3E0; --bleu: #E2F7EA; }
 
 .rubik .contenu { grid-template-columns: 1fr 290px; }
@@ -8,43 +8,87 @@ body.rubik { --rose: #A9E5C3; --lavande: #D3F3E0; --bleu: #E2F7EA; }
 body.rubik[data-page="parcours"] #parcours { grid-column: auto; display: block; border: none; }
 body.rubik[data-page="jeu"] #parcours { display: none; }
 body.rubik[data-page="jeu"] #jeu { display: flex; }
-body.rubik[data-page="solveur"] #solveur, body.rubik[data-page="chrono"] #chrono { display: block; }
-.rubik #jeu > *, #solveur > div, #chrono > * { max-width: 520px; margin-left: auto; margin-right: auto; }
+body.rubik[data-page="solveur"] #solveur, body.rubik[data-page="chrono"] #chrono,
+body.rubik[data-page="objectifs"] #objectifs { display: block; }
+.rubik #jeu > *, #solveur > div, #chrono > *, #objectifs > * { max-width: 520px; margin-left: auto; margin-right: auto; }
 #etapes { max-width: 420px; margin: 0 auto; }
 #etapes button { display: block; width: 100%; margin-bottom: 12px; text-align: left; }
 
+/* La bulle : on la touche pour avoir le détail */
+.rubik .scene .bulle { text-align: left; box-shadow: none; }
+#plus { display: block; font-size: 11px; opacity: .7; margin-top: 6px; }
+#detail { display: block; margin-top: 8px; border-top: 2px dashed var(--lavande); padding-top: 8px; }
+
+#choix { grid-template-columns: 1fr 1fr; }
+.rubik #choix button { font-size: 15px; padding: 14px 10px; min-height: 76px; }
+.fiche-mot { margin-bottom: 8px; }
+.fiche-mot b { display: block; }
+
+.bas { display: flex; gap: 10px; margin-top: auto; }
+.bas button { padding: 14px; }
+.bas .principal { flex: 1; }
+
+/* Choisir : patron ou cube 3D */
+.vues { display: flex; justify-content: center; gap: 8px; margin: 6px 0; }
+.vues button { padding: 4px 14px; font-size: 13px; }
+
 /* Le cube déplié */
-.patron { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; max-width: 340px; margin: 10px auto; }
+.patron { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; max-width: 320px; margin: 8px auto; }
+.patron .face:nth-child(1) { grid-area: 1 / 2; }
+.patron .face:nth-child(2) { grid-area: 2 / 3; }
+.patron .face:nth-child(3) { grid-area: 2 / 2; }
+.patron .face:nth-child(4) { grid-area: 3 / 2; }
+.patron .face:nth-child(5) { grid-area: 2 / 1; }
+.patron .face:nth-child(6) { grid-area: 2 / 4; }
 .face { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
-.face:nth-child(1) { grid-area: 1 / 2; }  /* haut */
-.face:nth-child(2) { grid-area: 2 / 3; }  /* droite */
-.face:nth-child(3) { grid-area: 2 / 2; }  /* devant */
-.face:nth-child(4) { grid-area: 3 / 2; }  /* bas */
-.face:nth-child(5) { grid-area: 2 / 1; }  /* gauche */
-.face:nth-child(6) { grid-area: 2 / 4; }  /* derrière */
-.case { aspect-ratio: 1; border: 1.5px solid var(--prune); border-radius: 4px; padding: 0; box-shadow: none; }
+
+/* Le cube en 3D : six faces placées dans l'espace, on glisse pour le tourner */
+.scene3d { height: 270px; display: flex; align-items: center; justify-content: center; perspective: 900px; touch-action: none; cursor: grab; }
+.cube3d { position: relative; width: 150px; height: 150px; transform-style: preserve-3d; transition: transform .25s; }
+.cube3d .face { position: absolute; inset: 0; padding: 4px; gap: 3px; background: var(--prune); backface-visibility: hidden; }
+.cube3d .face:nth-child(1) { transform: rotateX(90deg) translateZ(75px); }
+.cube3d .face:nth-child(2) { transform: rotateY(90deg) translateZ(75px); }
+.cube3d .face:nth-child(3) { transform: translateZ(75px); }
+.cube3d .face:nth-child(4) { transform: rotateX(-90deg) translateZ(75px); }
+.cube3d .face:nth-child(5) { transform: rotateY(-90deg) translateZ(75px); }
+.cube3d .face:nth-child(6) { transform: rotateY(180deg) translateZ(75px); }
+.patron .face.active { outline: 3px dashed var(--prune); outline-offset: 1px; }
+.cube3d .face.active { background: #9C7BE0; }
+
+.case { aspect-ratio: 1; border: 1.5px solid var(--prune); border-radius: 5px; padding: 0; box-shadow: none; }
 .case:active { transform: none; box-shadow: none; }
 .case:disabled { opacity: 1; }
-.face.active { outline: 3px dashed var(--prune); outline-offset: 1px; }
-.cU { background: #FFE24A; }  .cD { background: #FFFFFF; }  .cF { background: #3DBB6A; }
-.cB { background: #3D7BE0; }  .cR { background: #E5484D; }  .cL { background: #FF9A3C; }  .cX { background: #CFC6D6; }
-#palette button { width: 40px; height: 40px; padding: 0; }
-#palette button.actif { outline: 3px solid var(--prune); outline-offset: 3px; }
-.cU.actif { background: #FFE24A; } .cD.actif { background: #FFF; } .cF.actif { background: #3DBB6A; }
-.cB.actif { background: #3D7BE0; } .cR.actif { background: #E5484D; } .cL.actif { background: #FF9A3C; }
+.cU { background: #FFE68A; }  .cD { background: #FFFFFF; }  .cF { background: #8FD6A8; }
+.cB { background: #8DB4EC; }  .cR { background: #EE8C90; }  .cL { background: #FFBD85; }  .cX { background: #CFC6D6; }
 
-.touches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-.touches button { padding: 8px 0; font-weight: bold; }
-.suite { text-align: center; font-size: 17px; word-spacing: 6px; line-height: 1.6; margin: 4px auto; }
+/* La palette : la couleur choisie se soulève avec un petit point dessous */
+#palette { gap: 12px; margin-bottom: 16px; }
+#palette button { position: relative; width: 42px; height: 42px; padding: 0; font-weight: bold; box-shadow: 0 3px 0 var(--prune); }
+#palette button.actif { transform: translateY(-6px); box-shadow: 0 9px 0 rgba(58, 35, 53, .25); }
+#palette button.actif::after { content: ""; position: absolute; left: 50%; bottom: -16px; width: 8px; height: 8px;
+                               margin-left: -4px; border-radius: 50%; background: var(--prune); }
+#palette .cU.actif { background: #FFE68A; } #palette .cD.actif { background: #FFF; }    #palette .cF.actif { background: #8FD6A8; }
+#palette .cB.actif { background: #8DB4EC; } #palette .cR.actif { background: #EE8C90; } #palette .cL.actif { background: #FFBD85; }
+
+.touches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 10px; }
+.touches button { padding: 7px 0; font-weight: bold; }
+.suite { text-align: center; font-size: 17px; word-spacing: 6px; line-height: 1.6; margin: 4px auto 8px; }
 #guide-tour { font-size: 56px; font-weight: bold; text-align: center; margin: 6px 0; }
 #erreur { text-align: center; font-weight: bold; color: #B3261E; }
 #guide .large { margin-top: 14px; }
 
-#temps { display: block; width: 100%; font-size: 64px; font-weight: bold; padding: 26px; background: var(--lavande);
-         font-variant-numeric: tabular-nums; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-#melange { text-align: center; font-size: 18px; word-spacing: 6px; }
+#temps { text-align: center; font-size: 68px; font-weight: bold; padding: 26px; margin: 10px auto 16px;
+         background: var(--lavande); border: 2px solid var(--prune); border-radius: 16px; font-variant-numeric: tabular-nums; }
+#retour-chrono { text-align: center; font-weight: bold; }
+#liste-temps { margin-bottom: 20px; }
 #liste-temps div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 2px; border-bottom: 2px solid var(--lavande); }
 #liste-temps button { padding: 0 8px; box-shadow: none; }
+#liste-objectifs { margin-bottom: 20px; }
+#liste-objectifs label { display: flex; gap: 10px; align-items: center; padding: 10px; margin-bottom: 8px; background: white; border: 2px solid var(--lavande); border-radius: 12px; }
+#liste-objectifs input { width: 20px; height: 20px; accent-color: #4BAF7C; }
+#fonds { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+#fonds button { height: 70px; font-weight: bold; }
+#fonds button.actif { border-width: 4px; }
 
 #cours h3 { margin-top: 16px; }
 #cours p, #cours dd { font-size: 14px; margin: 4px 0 10px; }
@@ -56,6 +100,5 @@ body.rubik[data-page="solveur"] #solveur, body.rubik[data-page="chrono"] #chrono
   .rubik #cours { display: none; border: none; }
   body.rubik[data-page="cours"] #cours { display: block; }
   .rubik .patron { max-width: 280px; }
-  body.rubik[data-page="jeu"] .onglets, body.rubik[data-page="cours"] .onglets { display: flex; }
-  .touches button { font-size: 14px; }
+  body.rubik[data-page="cours"] .onglets { display: flex; }
 }
