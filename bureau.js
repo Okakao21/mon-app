@@ -6,6 +6,7 @@
 const APPLICATIONS = [
   { nom: "Morse.exe", page: "morse.html", icone: "morse" },
   { nom: "Géo.exe", page: "geo.html", icone: "globe" },
+  { nom: "Rubik.exe", page: "rubik.html", icone: "cube" },
   { nom: "Notes.exe", page: "notes.html", icone: "page" },
 ];
 
@@ -19,6 +20,11 @@ const ICONES = {
   globe: `<path fill="#3A2335" d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2z"/>
           <path fill="#C7E4FF" d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z"/>
           <path fill="#B5E8CF" d="M5 3h3v2H7v2H4V5h1zM9 7h4v3h-2v3H9z"/>`,
+  // un cube de couleurs
+  cube: `<path fill="#3A2335" d="M1 1h14v14H1z"/>
+         <path fill="#FFE24A" d="M2 2h3v3H2zM10 6h4v4h-4z"/><path fill="#E5484D" d="M6 2h3v3H6zM2 11h3v3H2z"/>
+         <path fill="#3DBB6A" d="M10 2h4v3h-4zM6 6h3v4H6z"/><path fill="#3D7BE0" d="M2 6h3v4H2zM10 11h4v3h-4z"/>
+         <path fill="#FF9A3C" d="M6 11h3v3H6z"/>`,
   // un bloc-notes jaune
   page: `<path fill="#3A2335" d="M2 2h12v13H2z"/>
          <path fill="#FFE38A" d="M3 3h10v11H3z"/>

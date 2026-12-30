@@ -1,0 +1,61 @@
+/* Rubik.exe est vert menthe */
+body.rubik { --rose: #A9E5C3; --lavande: #D3F3E0; --bleu: #E2F7EA; }
+
+.rubik .contenu { grid-template-columns: 1fr 290px; }
+.rubik #cours { display: block; border-left: 2px solid var(--lavande); }
+.rubik.sans-cours #cours { display: none; }
+.rubik.sans-cours .contenu { grid-template-columns: 1fr; }
+body.rubik[data-page="parcours"] #parcours { grid-column: auto; display: block; border: none; }
+body.rubik[data-page="jeu"] #parcours { display: none; }
+body.rubik[data-page="jeu"] #jeu { display: flex; }
+body.rubik[data-page="solveur"] #solveur, body.rubik[data-page="chrono"] #chrono { display: block; }
+.rubik #jeu > *, #solveur > div, #chrono > * { max-width: 520px; margin-left: auto; margin-right: auto; }
+#etapes { max-width: 420px; margin: 0 auto; }
+#etapes button { display: block; width: 100%; margin-bottom: 12px; text-align: left; }
+
+/* Le cube déplié */
+.patron { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; max-width: 340px; margin: 10px auto; }
+.face { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.face:nth-child(1) { grid-area: 1 / 2; }  /* haut */
+.face:nth-child(2) { grid-area: 2 / 3; }  /* droite */
+.face:nth-child(3) { grid-area: 2 / 2; }  /* devant */
+.face:nth-child(4) { grid-area: 3 / 2; }  /* bas */
+.face:nth-child(5) { grid-area: 2 / 1; }  /* gauche */
+.face:nth-child(6) { grid-area: 2 / 4; }  /* derrière */
+.case { aspect-ratio: 1; border: 1.5px solid var(--prune); border-radius: 4px; padding: 0; box-shadow: none; }
+.case:active { transform: none; box-shadow: none; }
+.case:disabled { opacity: 1; }
+.face.active { outline: 3px dashed var(--prune); outline-offset: 1px; }
+.cU { background: #FFE24A; }  .cD { background: #FFFFFF; }  .cF { background: #3DBB6A; }
+.cB { background: #3D7BE0; }  .cR { background: #E5484D; }  .cL { background: #FF9A3C; }  .cX { background: #CFC6D6; }
+#palette button { width: 40px; height: 40px; padding: 0; }
+#palette button.actif { outline: 3px solid var(--prune); outline-offset: 3px; }
+.cU.actif { background: #FFE24A; } .cD.actif { background: #FFF; } .cF.actif { background: #3DBB6A; }
+.cB.actif { background: #3D7BE0; } .cR.actif { background: #E5484D; } .cL.actif { background: #FF9A3C; }
+
+.touches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.touches button { padding: 8px 0; font-weight: bold; }
+.suite { text-align: center; font-size: 17px; word-spacing: 6px; line-height: 1.6; margin: 4px auto; }
+#guide-tour { font-size: 56px; font-weight: bold; text-align: center; margin: 6px 0; }
+#erreur { text-align: center; font-weight: bold; color: #B3261E; }
+#guide .large { margin-top: 14px; }
+
+#temps { display: block; width: 100%; font-size: 64px; font-weight: bold; padding: 26px; background: var(--lavande);
+         font-variant-numeric: tabular-nums; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#melange { text-align: center; font-size: 18px; word-spacing: 6px; }
+#liste-temps div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 2px; border-bottom: 2px solid var(--lavande); }
+#liste-temps button { padding: 0 8px; box-shadow: none; }
+
+#cours h3 { margin-top: 16px; }
+#cours p, #cours dd { font-size: 14px; margin: 4px 0 10px; }
+#cours dt { font-weight: bold; }
+#cours code { background: var(--lavande); border-radius: 6px; padding: 2px 6px; }
+
+@media (max-width: 800px) {
+  .rubik .contenu { display: block; }
+  .rubik #cours { display: none; border: none; }
+  body.rubik[data-page="cours"] #cours { display: block; }
+  .rubik .patron { max-width: 280px; }
+  body.rubik[data-page="jeu"] .onglets, body.rubik[data-page="cours"] .onglets { display: flex; }
+  .touches button { font-size: 14px; }
+}

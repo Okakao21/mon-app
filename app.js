@@ -720,6 +720,7 @@ $("mot-suivant").addEventListener("click", () => {
 $("reinitialiser").addEventListener("click", () => {
   if (!confirm("Effacer toute ta progression sur cet appareil ?")) return;
   localStorage.removeItem("morse");
+  localStorage.removeItem("synchro");   // sinon la synchro ramènerait tout
   location.reload();
 });
 

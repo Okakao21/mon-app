@@ -621,6 +621,7 @@ window.addEventListener("keydown", (e) => {
 $("reinitialiser").addEventListener("click", () => {
   if (!confirm("Effacer ta progression de géographie sur cet appareil ?")) return;
   localStorage.removeItem("geo");
+  localStorage.removeItem("synchro");   // sinon la synchro ramènerait tout
   location.reload();
 });
 

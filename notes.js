@@ -13,6 +13,12 @@ function element(balise, texte, parent) {
   return e;
 }
 
+// Pour que la synchro ne ramène pas ce qui a été effacé
+function retenirSuppression(id) {
+  const liste = JSON.parse(localStorage.getItem("notes-supprimes")) || [];
+  localStorage.setItem("notes-supprimes", JSON.stringify([...liste, id]));
+}
+
 function nouvelle() {
   const conversation = { id: Date.now(), titre: "Nouvelle note", messages: [] };
   notes.unshift(conversation);
@@ -56,6 +62,7 @@ function afficher() {
     element("button", "Effacer", pied).addEventListener("click", () => {
       if (!confirm("Effacer cette note ?")) return;
       ouverte.messages = ouverte.messages.filter((x) => x !== m);
+      retenirSuppression(m.date);
       sauvegarder();
       afficher();
     });
@@ -67,7 +74,7 @@ $("ecrire").addEventListener("submit", (e) => {
   e.preventDefault();
   const texte = $("texte").value.trim();
   if (!texte || !ouverte) return;
-  if (enModification) enModification.texte = texte;
+  if (enModification) Object.assign(enModification, { texte, modif: Date.now() });
   else ouverte.messages.push({ texte, date: Date.now() });
   enModification = null;
   $("texte").value = "";
@@ -85,12 +92,14 @@ $("texte").addEventListener("keydown", (e) => {
 
 $("titre-note").addEventListener("change", () => {
   ouverte.titre = $("titre-note").value.trim() || "Sans titre";
+  ouverte.modif = Date.now();
   sauvegarder();
   afficher();
 });
 
 $("supprimer").addEventListener("click", () => {
   if (!confirm("Supprimer toute cette conversation ?")) return;
+  retenirSuppression(ouverte.id);
   notes = notes.filter((c) => c !== ouverte);
   ouverte = null;
   sauvegarder();

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rubik.exe</title>
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="fenetre.css?v=1">
+  <link rel="stylesheet" href="rubik.css?v=1">
+  <link rel="stylesheet" href="fond.css?v=1">
+</head>
+<body class="rubik" data-page="parcours">
+  <nav id="icones" aria-label="Bureau"></nav>
+
+  <main class="fenetre">
+    <header class="titre">
+      <span>🧊 Rubik.exe</span>
+      <span class="droite">
+        <span id="compteur"></span>
+        <button id="voir-cours" class="petit">📖 Cours</button>
+        <span class="boutons-fenetre">
+          <a class="reduire" href="index.html" title="Aller sur le bureau"></a>
+          <button class="agrandir" title="Agrandir ou réduire la fenêtre"></button>
+          <a class="fermer" href="index.html" title="Fermer Rubik.exe"></a>
+        </span>
+      </span>
+    </header>
+
+    <nav class="onglets">
+      <button data-aller="parcours">🧩<span>Apprendre</span></button>
+      <button data-aller="solveur">🪄<span>Solveur</span></button>
+      <button data-aller="chrono">⏱️<span>Chrono</span></button>
+    </nav>
+
+    <div class="contenu">
+      <section id="parcours" class="page"><div id="etapes"></div></section>
+
+      <section id="jeu" class="page">
+        <div class="barre-haut">
+          <button id="quitter" aria-label="Quitter">✕</button>
+          <div class="jauge"><div id="remplissage"></div></div>
+          <span id="vies" aria-label="Vies restantes"></span>
+          <button id="recommencer" title="Recommencer">↻</button>
+        </div>
+        <h2 id="consigne"></h2>
+        <div class="bulle" id="message"></div>
+        <div id="cube-exo" class="patron"></div>
+        <div id="choix"></div>
+        <div id="touches" class="touches"></div>
+        <p id="joue" class="suite"></p>
+        <div id="aides" class="duo">
+          <button id="indice">💡 Indice</button>
+          <button id="remettre">⟲ Remettre le cube</button>
+        </div>
+        <p id="reponse" role="status"></p>
+        <button id="valider" class="principal large"></button>
+      </section>
+
+      <section id="solveur" class="page">
+        <div id="saisie">
+          <h2>Recopie ton cube</h2>
+          <p class="aide">Tiens le <b>jaune en haut</b> et le <b>vert devant</b>. Choisis une couleur puis touche les cases.
+            Pour le bas, bascule le cube vers l'arrière ; pour les côtés, tourne-le sans le retourner.</p>
+          <div id="palette" class="rangee"></div>
+          <div id="cube-saisie" class="patron"></div>
+          <p id="erreur" role="status"></p>
+          <div class="duo">
+            <button id="effacer">Effacer</button>
+            <button id="exemple">Exemple mélangé</button>
+            <button id="resoudre" class="principal">🪄 Résoudre</button>
+          </div>
+        </div>
+        <div id="guide" class="cache">
+          <h2 id="guide-etape"></h2>
+          <p class="aide">Toujours jaune en haut, vert devant.</p>
+          <p id="guide-tour"></p>
+          <p id="guide-phrase" class="bulle"></p>
+          <div id="cube-guide" class="patron"></div>
+          <p id="guide-suite" class="suite"></p>
+          <div class="duo">
+            <button id="precedent">← Précédent</button>
+            <button id="suivant" class="principal">Fait, suivant →</button>
+          </div>
+          <button id="nouveau" class="large">Saisir un autre cube</button>
+        </div>
+      </section>
+
+      <section id="chrono" class="page">
+        <h2>Chronomètre</h2>
+        <p class="aide">Mélange ton cube avec cette suite :</p>
+        <p id="melange" class="carte"></p>
+        <button id="temps">0.00</button>
+        <p class="aide">Touche le temps (ou barre d'espace) pour démarrer, puis pour arrêter.</p>
+        <div id="stats" class="carte"></div>
+        <div id="liste-temps"></div>
+      </section>
+
+      <section id="cours" class="page"></section>
+    </div>
+  </main>
+
+  <script src="bureau.js?v=8"></script>
+  <script src="rubik-cube.js?v=1"></script>
+  <script src="rubik.js?v=1"></script>
+</body>
+</html>
