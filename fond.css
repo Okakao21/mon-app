@@ -1,0 +1,17 @@
+/* LE fond d'écran : le même sur le bureau et derrière toutes les applications */
+body, body.geo, body.notes {
+  background-color: #E4D6F6;
+  background-image:
+    var(--sticker, none),
+    linear-gradient(rgba(255,255,255,.6) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(255,255,255,.6) 2px, transparent 2px),
+    linear-gradient(#D9C8F4, #FBD3E5);
+  background-size: 140px 140px, 32px 32px, 32px 32px, 100% 100%;
+  background-attachment: fixed;
+}
+.decor span { position: fixed; z-index: -1; color: white; font-size: 70px; pointer-events: none; }
+.decor span:nth-child(1) { right: 8%; top: 12%; font-size: 120px; }
+.decor span:nth-child(2) { right: 25%; top: 30%; font-size: 30px; }
+.decor span:nth-child(3) { right: 12%; bottom: 18%; color: #FFE89A; }
+.decor span:nth-child(4) { left: 30%; bottom: 12%; font-size: 100px; }
+.decor span:nth-child(5) { left: 45%; top: 14%; font-size: 40px; }

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Notes.exe</title>
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="fenetre.css?v=1">
+  <link rel="stylesheet" href="notes.css?v=1">
+  <link rel="stylesheet" href="fond.css?v=1">
+</head>
+<body class="notes" data-page="liste">
+  <nav id="icones" aria-label="Bureau"></nav>
+
+  <main class="fenetre">
+    <header class="titre">
+      <span>📝 Notes.exe</span>
+      <span class="droite">
+        <span class="boutons-fenetre">
+          <a class="reduire" href="index.html" title="Aller sur le bureau"></a>
+          <button class="agrandir" title="Agrandir ou réduire la fenêtre"></button>
+          <a class="fermer" href="index.html" title="Fermer Notes.exe"></a>
+        </span>
+      </span>
+    </header>
+
+    <div class="contenu">
+      <!-- La liste des conversations -->
+      <aside id="liste">
+        <button id="nouvelle" class="principal large">＋ Nouvelle note</button>
+        <div id="conversations"></div>
+      </aside>
+
+      <!-- La conversation ouverte -->
+      <section id="fil">
+        <div class="entete">
+          <button id="retour" aria-label="Retour à la liste">←</button>
+          <input id="titre-note" aria-label="Titre de la note" maxlength="60">
+          <button id="supprimer" title="Supprimer cette conversation">🗑</button>
+        </div>
+        <div id="messages"></div>
+        <form id="ecrire">
+          <textarea id="texte" rows="2" placeholder="Écris une note… (Entrée pour ajouter)"></textarea>
+          <button class="principal">Ajouter</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="bureau.js?v=7"></script>
+  <script src="notes.js?v=1"></script>
+</body>
+</html>

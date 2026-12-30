@@ -1,19 +1,6 @@
 * { box-sizing: border-box; }
 
-/* Le papier peint : un quadrillage pastel */
-body {
-  margin: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
-  font-family: "Trebuchet MS", system-ui, sans-serif;
-  color: #3A2335;
-  background-color: #E4D6F6;
-  background-image:
-    linear-gradient(rgba(255,255,255,.6) 2px, transparent 2px),
-    linear-gradient(90deg, rgba(255,255,255,.6) 2px, transparent 2px),
-    linear-gradient(#D9C8F4, #FBD3E5);
-  background-size: 32px 32px, 32px 32px, 100% 100%;
-}
+body { margin: 0; min-height: 100vh; min-height: 100dvh; font-family: "Trebuchet MS", system-ui, sans-serif; color: #3A2335; }
 
 #icones { display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start;
           gap: 18px; padding: 24px; height: calc(100vh - 52px); height: calc(100dvh - 52px); position: relative; z-index: 1; }
@@ -23,13 +10,11 @@ body {
 #icones svg { width: 60px; height: 60px; display: block; margin: 0 auto 4px; }
 #icones span { font-size: 13px; }
 
-.decor span { position: fixed; color: white; font-size: 70px; pointer-events: none; }
-.decor span:nth-child(1) { right: 8%; top: 12%; font-size: 120px; }
-.decor span:nth-child(2) { right: 25%; top: 30%; font-size: 30px; }
-.decor span:nth-child(3) { right: 12%; bottom: 18%; color: #FFE89A; }
-.decor span:nth-child(4) { left: 30%; bottom: 12%; font-size: 100px; }
-.decor span:nth-child(5) { left: 45%; top: 14%; font-size: 40px; }
-
 .barre { position: fixed; bottom: 0; left: 0; right: 0; height: 52px; z-index: 2;
          display: flex; justify-content: space-between; align-items: center; padding: 0 16px;
          background: #FFF8FC; border-top: 3px solid #3A2335; }
+
+.barre button { font: inherit; color: #3A2335; background: #F9B8D4; border: 2px solid #3A2335; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+/* La fenêtre où s'ouvrent les applications, au-dessus de la barre des tâches */
+#app { position: fixed; top: 0; left: 0; width: 100%; height: calc(100% - 52px); border: 0; z-index: 3; }
+.cache { display: none; }

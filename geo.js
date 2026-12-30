@@ -47,8 +47,10 @@ function melodie(notes, onde) {
 function creerCarte(zone, auToucher) {
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
-  let vue = [...CARTE.vues.Monde];
-  const formes = {};
+  let carte = CARTES.classique;       // la représentation affichée
+  let zoneVue = "Monde";
+  let vue = [...carte.vues.Monde];
+  const formes = {};                   // code du pays -> ses morceaux à colorier
 
   const ajouter = (balise, attributs, parent = svg) => {
     const e = document.createElementNS(NS, balise);
@@ -57,25 +59,35 @@ function creerCarte(zone, auToucher) {
     return e;
   };
 
-  CARTE.autres.forEach((d) => ajouter("path", { d, class: "autre" }));
-  const points = [];
-  for (const [code, p] of Object.entries(CARTE.pays)) {
-    const groupe = ajouter("g", { class: "pays", "data-code": code });
-    if (p.d) ajouter("path", { d: p.d, style: "fill:inherit;stroke:inherit;vector-effect:non-scaling-stroke" }, groupe);
-    formes[code] = groupe;
+  const herite = "fill:inherit;stroke:inherit;vector-effect:non-scaling-stroke";
+  const dessins = [], points = [];
+  // chaque élément se souvient d'où lire sa forme, pour changer de représentation
+  carte.autres.forEach((d, i) => dessins.push([ajouter("path", { d, class: "autre" }), (k) => k.autres[i]]));
+
+  const pieces = [];       // les pays et leurs territoires lointains
+  for (const [code, p] of Object.entries(carte.pays)) {
+    pieces.push({ code, lire: (k) => k.pays[code], p });
+    p.territoires.forEach((t, i) => pieces.push({ code, territoire: t.nom, lire: (k) => k.pays[code].territoires[i], p: t }));
+    formes[code] = [];
   }
-  // les tout petits pays reçoivent un rond, dessiné par-dessus
-  for (const [code, p] of Object.entries(CARTE.pays)) {
-    if (!p.petit) continue;
-    const groupe = ajouter("g", { class: "pays", "data-code": code });
-    points.push(ajouter("circle", { cx: p.x, cy: p.y, style: "fill:inherit;stroke:inherit;vector-effect:non-scaling-stroke" }, groupe));
-    formes[code] = [formes[code], groupe];
-  }
+  const groupe = (code, territoire) => {
+    const g = ajouter("g", { class: "pays", "data-code": code });
+    if (territoire) g.dataset.territoire = territoire;
+    formes[code].push(g);
+    return g;
+  };
+  pieces.forEach(({ code, territoire, lire, p }) => {
+    if (p.d) dessins.push([ajouter("path", { d: p.d, style: herite }, groupe(code, territoire)), (k) => lire(k).d]);
+  });
+  // les tout petits morceaux reçoivent un rond, dessiné par-dessus
+  pieces.forEach(({ code, territoire, lire, p }) => {
+    if (p.petit) points.push([ajouter("circle", { cx: p.x, cy: p.y, style: herite }, groupe(code, territoire)), lire]);
+  });
 
   function appliquer() {
     svg.setAttribute("viewBox", vue.join(" "));
     const rayon = Math.max(vue[2] / 220, 0.8);
-    points.forEach((c) => c.setAttribute("r", rayon));
+    points.forEach(([c]) => c.setAttribute("r", rayon));
     svg.querySelectorAll(".etiquette").forEach((t) => {
       t.style.fontSize = `${vue[2] / 75}px`;
       t.style.strokeWidth = `${vue[2] / 300}px`;
@@ -119,8 +131,8 @@ function creerCarte(zone, auToucher) {
   svg.addEventListener("pointerup", (e) => {
     doigts.delete(e.pointerId);
     if (trajet > 10) return;                     // c'était un glissement
-    const touche = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-code]");
-    if (touche) auToucher(touche.dataset.code);
+    const touche = document.elementFromPoint(e.clientX, e.clientY)?.closest("g[data-code]");
+    if (touche) auToucher(touche.dataset.code, touche.dataset.territoire);
   });
   svg.addEventListener("pointercancel", (e) => doigts.delete(e.pointerId));
   svg.addEventListener("wheel", (e) => { e.preventDefault(); zoomer(e.deltaY > 0 ? 1.15 : 0.87); }, { passive: false });
@@ -134,19 +146,31 @@ function creerCarte(zone, auToucher) {
   appliquer();
 
   return {
-    montrer(continent) { vue = [...CARTE.vues[continent]]; appliquer(); },
+    montrer(continent) { zoneVue = continent; vue = [...carte.vues[continent]]; appliquer(); },
+    // "classique" ou "egale" (Equal Earth)
+    projeter(nom) {
+      carte = CARTES[nom];
+      dessins.forEach(([e, lire]) => e.setAttribute("d", lire(carte)));
+      points.forEach(([e, lire]) => { e.setAttribute("cx", lire(carte).x); e.setAttribute("cy", lire(carte).y); });
+      svg.querySelectorAll(".etiquette").forEach((t) => {
+        t.setAttribute("x", carte.pays[t.dataset.code].x);
+        t.setAttribute("y", carte.pays[t.dataset.code].y);
+      });
+      this.montrer(zoneVue);
+    },
     centrer(code) {
-      const p = CARTE.pays[code];
-      const [, , l, h] = CARTE.vues[INFOS[code].continent];
+      const p = carte.pays[code];
+      zoneVue = INFOS[code].continent;
+      const [, , l, h] = carte.vues[zoneVue];
       vue = [p.x - l / 4, p.y - h / 4, l / 2, h / 2];
       appliquer();
     },
     colorier(code, classe) {
-      [formes[code]].flat().forEach((f) => f.classList.add(classe));
+      formes[code].forEach((f) => f.classList.add(classe));
     },
     etiqueter(code, texte) {
-      const p = CARTE.pays[code];
-      const t = ajouter("text", { x: p.x, y: p.y, class: "etiquette" });
+      const p = carte.pays[code];
+      const t = ajouter("text", { x: p.x, y: p.y, class: "etiquette", "data-code": code });
       t.textContent = texte;
       t.style.fontSize = `${vue[2] / 75}px`;
       t.style.strokeWidth = `${vue[2] / 300}px`;
@@ -548,11 +572,12 @@ function terminerPartie() {
 // 6. DÉMARRAGE
 // =====================================================
 const carteJeu = creerCarte($("carte-jeu"), choisirSurCarte);
-const carteAtlas = creerCarte($("carte-atlas"), (code) => {
+const carteAtlas = creerCarte($("carte-atlas"), (code, territoire) => {
   const p = INFOS[code];
   carteAtlas.effacer();
   carteAtlas.colorier(code, "choisi");
-  $("fiche").innerHTML = `${DRAPEAUX[code]}<div><h3>${p.nom}</h3>Capitale : ${p.capitale}<br>${p.continent}</div>`;
+  $("fiche").innerHTML = `${DRAPEAUX[code]}<div><h3>${p.nom}</h3>Capitale : ${p.capitale}<br>${p.continent}` +
+    (territoire ? `<p class="escale">📮 Carte postale : <b>${territoire}</b></p>` : "") + "</div>";
 });
 
 const carteChrono = creerCarte($("carte-chrono"), toucherChrono);
@@ -565,6 +590,18 @@ $("passer").addEventListener("click", passer);
 $("nom-pays").addEventListener("input", () => essayerNom(false));
 $("nom-pays").addEventListener("keydown", (e) => { if (e.key === "Enter") essayerNom(true); });
 afficherRegle();
+
+// Le choix de la représentation vaut pour l'atlas et le minuteur
+function choisirProjection(nom) {
+  sauvegarde.projection = nom;
+  sauvegarder();
+  carteAtlas.projeter(nom);
+  carteChrono.projeter(nom);
+  document.querySelectorAll(".projection").forEach((s) => (s.value = nom));
+}
+document.querySelectorAll(".projection").forEach((s) =>
+  s.addEventListener("change", () => choisirProjection(s.value)));
+choisirProjection(sauvegarde.projection || "classique");
 
 document.querySelectorAll(".mascotte").forEach((m) => (m.innerHTML = dessinerMascotte()));
 document.querySelectorAll("[data-aller]").forEach((b) => b.addEventListener("click", () => ouvrirPage(b.dataset.aller)));

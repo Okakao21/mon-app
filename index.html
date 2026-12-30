@@ -4,19 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mon bureau</title>
-  <link rel="stylesheet" href="bureau.css">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="bureau.css?v=2">
+  <link rel="stylesheet" href="fond.css?v=1">
 </head>
 <body>
   <!-- Les icônes sont créées par bureau.js -->
   <main id="icones"></main>
 
-  <div class="decor" aria-hidden="true"><span>☁</span><span>✦</span><span>★</span><span>☁</span><span>✧</span></div>
+  <!-- les applications s'ouvrent ici, sans quitter le bureau -->
+  <iframe id="app" class="cache" title="Application ouverte" allow="fullscreen"></iframe>
 
   <footer class="barre">
     <strong>⭐ Mon bureau</strong>
+    <button id="ecran">⛶ Plein écran</button>
     <span id="heure"></span>
   </footer>
 
-  <script src="bureau.js?v=6"></script>
+  <script src="bureau.js?v=7"></script>
 </body>
 </html>

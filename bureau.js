@@ -6,7 +6,7 @@
 const APPLICATIONS = [
   { nom: "Morse.exe", page: "morse.html", icone: "morse" },
   { nom: "Géo.exe", page: "geo.html", icone: "globe" },
-  { nom: "Nouvelle app", page: "modele.html", icone: "page" },
+  { nom: "Notes.exe", page: "notes.html", icone: "page" },
 ];
 
 // Les icônes en pixel art (16 x 16)
@@ -19,10 +19,10 @@ const ICONES = {
   globe: `<path fill="#3A2335" d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2z"/>
           <path fill="#C7E4FF" d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z"/>
           <path fill="#B5E8CF" d="M5 3h3v2H7v2H4V5h1zM9 7h4v3h-2v3H9z"/>`,
-  // une feuille de papier
-  page: `<path fill="#3A2335" d="M3 1h7v1h1v1h1v1h1v11H3z"/>
-         <path fill="#FFF8FC" d="M4 2h5v3h3v9H4z"/>
-         <path fill="#D9C8F4" d="M5 7h6v1H5zM5 9h6v1H5zM5 11h4v1H5z"/>`
+  // un bloc-notes jaune
+  page: `<path fill="#3A2335" d="M2 2h12v13H2z"/>
+         <path fill="#FFE38A" d="M3 3h10v11H3z"/>
+         <path fill="#3A2335" d="M4 1h1v3H4zM7 1h1v3H7zM10 1h1v3h-1zM5 7h6v1H5zM5 9h6v1H5zM5 11h4v1H5z"/>`
 };
 
 const zone = document.getElementById("icones");   // présent sur le bureau et derrière les jeux
@@ -54,5 +54,62 @@ if (agrandir) {
   agrandir.addEventListener("click", () => {
     const plein = document.body.classList.toggle("plein");
     localStorage.setItem("fenetre", plein ? "plein" : "bureau");
+  });
+}
+
+// ---------- Le décor et le fond d'écran, partout pareils ----------
+if (!document.querySelector(".decor")) {
+  const decor = document.createElement("div");
+  decor.className = "decor";
+  decor.setAttribute("aria-hidden", "true");
+  decor.innerHTML = "<span>☁</span><span>✦</span><span>★</span><span>☁</span><span>✧</span>";
+  document.body.prepend(decor);
+}
+// le sticker choisi dans le profil de Morse.exe décore le fond partout
+function decorerFond() {
+  const sticker = JSON.parse(localStorage.getItem("morse"))?.sticker || "✨";
+  const dessin = `<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><text x='20' y='40' font-size='22'>${sticker}</text></svg>`;
+  document.body.style.setProperty("--sticker", `url("data:image/svg+xml,${encodeURIComponent(dessin)}")`);
+}
+decorerFond();
+
+// ---------- Ouvrir et fermer les applications sans quitter le bureau ----------
+// (changer de page ferait sortir du plein écran : on garde le bureau ouvert)
+const cadre = document.getElementById("app");
+
+if (cadre) {
+  zone.addEventListener("click", (e) => {
+    const lien = e.target.closest("a");
+    if (!lien) return;
+    e.preventDefault();
+    cadre.contentWindow.location.replace(lien.href);
+    cadre.classList.remove("cache");
+    cadre.focus();
+  });
+  window.addEventListener("message", (e) => {
+    if (e.source !== cadre.contentWindow || e.data !== "bureau") return;
+    cadre.classList.add("cache");
+    cadre.contentWindow.location.replace("about:blank");
+    decorerFond();
+  });
+} else if (window.parent !== window) {
+  // on est dans une application : la croix demande au bureau de la fermer
+  document.querySelectorAll('a[href="index.html"]').forEach((lien) =>
+    lien.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.parent.postMessage("bureau", "*");
+    }));
+}
+
+// ---------- Le bouton plein écran du bureau ----------
+const boutonEcran = document.getElementById("ecran");
+if (boutonEcran) {
+  boutonEcran.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    else alert("Sur iPhone : menu Partager, puis « Sur l'écran d'accueil ». Ouvre ensuite le bureau avec cette icône.");
+  });
+  document.addEventListener("fullscreenchange", () => {
+    boutonEcran.textContent = document.fullscreenElement ? "Quitter le plein écran" : "⛶ Plein écran";
   });
 }

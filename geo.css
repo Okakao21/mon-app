@@ -50,3 +50,6 @@ body[data-page="atlas"] #atlas { display: flex; flex-direction: column; gap: 12p
   .drapeau svg { width: 130px; }
   .geo #jeu .mascotte { width: 54px; }
 }
+
+.projection { width: 100%; margin-bottom: 8px; flex-shrink: 0; }
+.escale { margin: 6px 0 0; padding: 4px 10px; display: table; border: 2px dashed var(--prune); border-radius: 8px; background: var(--lavande); }
