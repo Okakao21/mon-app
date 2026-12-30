@@ -12,7 +12,7 @@ body.rubik[data-page="solveur"] #solveur, body.rubik[data-page="chrono"] #chrono
 body.rubik[data-page="objectifs"] #objectifs { display: block; }
 .rubik #jeu > *, #solveur > div, #chrono > *, #objectifs > * { max-width: 520px; margin-left: auto; margin-right: auto; }
 #etapes { max-width: 420px; margin: 0 auto; }
-#etapes button { display: block; width: 100%; margin-bottom: 12px; text-align: left; }
+.rubik .noeud.fait { background: var(--lavande); }
 
 /* La bulle : on la touche pour avoir le détail */
 .rubik .scene .bulle { text-align: left; box-shadow: none; }

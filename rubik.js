@@ -396,13 +396,22 @@ function precedentExercice() {
   afficherExercice();
 }
 
+// Les étapes en ronds, comme dans les autres jeux :
+// une étape se débloque quand la précédente est finie
 function afficherParcours() {
   $("compteur").textContent = `⭐ ${sauvegarde.etoiles}`;
-  $("etapes").textContent = "";
+  $("etapes").innerHTML = `<h3>La méthode couche par couche</h3><div class="chemin"></div>`;
+  const chemin = $("etapes").querySelector(".chemin");
+  const finie = (i) => sauvegarde.lecons.includes(i);
+
   ETAPES.forEach((e, i) => {
-    const fait = sauvegarde.lecons.includes(i);
-    const b = creerBouton($("etapes"), `${fait ? "✅" : "🧩"}  Étape ${i + 1} : ${e.nom}`, () => commencer(i));
-    if (fait) b.className = "actif";
+    const ouverte = i === 0 || finie(i) || finie(i - 1);
+    const b = creerBouton(chemin, "", () => commencer(i));
+    b.className = finie(i) ? "noeud fait" : "noeud";
+    b.innerHTML = `${finie(i) ? "✔" : ouverte ? "★" : "🔒"}<small>Étape ${i + 1}</small>`;
+    b.title = e.nom;
+    b.setAttribute("aria-label", `Étape ${i + 1} : ${e.nom}`);
+    b.disabled = !ouverte;
   });
 }
 
@@ -589,15 +598,29 @@ function afficherObjectifs() {
   });
 }
 
+// La mascotte : un petit cube souriant, tout en douceur.
+// Une face avant de 3 x 3 cases, puis le dessus et le côté dessinés en biais.
 function dessinerMascotte() {
-  const grille = [".oooooooooooo.", "oyyyorrrobbbbo", "oyyyorrrobbbbo", "oooooooooooooo", "ovvvowwwooooro",
-    "ovyvowwwoyoroo", "ovvvowwwoooooo", "ooooooooooooo.", "orrrovvvobbbbo", "orrrovvvobbbbo", ".oooooooooooo."];
-  const couleurs = { o: "#3A2335", y: "#FFE68A", r: "#EE8C90", b: "#8DB4EC", v: "#8FD6A8", w: "#FFFFFF" };
-  let carres = "";
-  grille.forEach((ligne, y) => [...ligne].forEach((p, x) => {
-    if (couleurs[p]) carres += `<rect x="${x}" y="${y}" width="1.05" height="1.05" fill="${couleurs[p]}"/>`;
-  }));
-  return `<svg viewBox="0 0 14 11" shape-rendering="crispEdges">${carres}</svg>`;
+  const trait = "#3A2335";
+  let dessin = `<path d="M6 30 L26 10 H90 V74 L70 94 H6 Z" fill="${trait}" stroke="${trait}" stroke-width="8" stroke-linejoin="round"/>`;
+  const forme = (points, couleur) =>
+    (dessin += `<polygon points="${points}" fill="${couleur}" stroke="${couleur}" stroke-width="3" stroke-linejoin="round"/>`);
+
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      // devant : des carrés arrondis
+      dessin += `<rect x="${8 + i * 21}" y="${32 + j * 21}" width="18" height="18" rx="5" fill="#BDEBD2"/>`;
+    }
+    // dessus et côté : une rangée de cases penchées
+    const x = 8 + i * 21, y = 32 + i * 21;
+    forme(`${x + 5},27 ${x + 16},16 ${x + 32},16 ${x + 21},27`, "#FFE9A0");
+    forme(`73,${y + 1} 84,${y - 10} 84,${y + 6} 73,${y + 17}`, "#F6ABB6");
+  }
+  dessin += `<g fill="${trait}"><ellipse cx="17" cy="62" rx="4" ry="5.5"/><ellipse cx="59" cy="62" rx="4" ry="5.5"/></g>
+    <g fill="#FFF"><circle cx="18.5" cy="60" r="1.6"/><circle cx="60.5" cy="60" r="1.6"/></g>
+    <path d="M32 80 Q38 87 44 80" fill="none" stroke="${trait}" stroke-width="3.5" stroke-linecap="round"/>
+    <g fill="#F590AE" opacity=".7"><ellipse cx="17" cy="77" rx="5.5" ry="3.5"/><ellipse cx="59" cy="77" rx="5.5" ry="3.5"/></g>`;
+  return `<svg viewBox="0 4 96 96">${dessin}</svg>`;
 }
 
 // =====================================================
